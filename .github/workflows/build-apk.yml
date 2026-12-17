@@ -17,7 +17,16 @@ jobs:
           java-version: '11'
           java-package: jdk
       - name: Build debug APK
-        run: bash ./gradlew assembleDebug
+        run: |
+          set +e
+          bash ./gradlew assembleDebug --stacktrace > build.log 2>&1
+          code=$?
+          tail -n 80 build.log
+          if [ $code -ne 0 ]; then
+            msg=$(tail -n 40 build.log | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+            echo "::error::$msg"
+          fi
+          exit $code
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
