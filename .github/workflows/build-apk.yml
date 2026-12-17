@@ -23,7 +23,7 @@ jobs:
           code=$?
           tail -n 80 build.log
           if [ $code -ne 0 ]; then
-            msg=$(tail -n 40 build.log | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+            msg=$(grep -E '^e: |error:|FAILED|What went wrong' -A2 build.log | head -n 60 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
             echo "::error::$msg"
           fi
           exit $code
