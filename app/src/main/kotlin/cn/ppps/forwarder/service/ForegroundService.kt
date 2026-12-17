@@ -16,6 +16,7 @@ import android.os.Build
 import android.os.IBinder
 import android.text.TextUtils
 import androidx.core.app.NotificationCompat
+import androidx.lifecycle.Observer
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import cn.ppps.forwarder.App
