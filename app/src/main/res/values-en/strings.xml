@@ -321,6 +321,9 @@
     <string name="server_chan_openid">CC OpenID</string>
     <string name="server_chan_openid_tips">Tip: Only test accounts and Wework application message channels are supported</string>
     <string name="server_chan_openid_hint">Opt., multiple openids are separated by commas</string>
+    <string name="server_chan_tags">ServerChan Max Tags</string>
+    <string name="server_chan_tags_tips">Tip: only for Max (SendKey starting with scx-)</string>
+    <string name="server_chan_tags_hint">Optional, separate tags with |, e.g. sms|code</string>
     <string name="TelegramApiToken">ApiToken or Custom Proxy Address (startwith http)</string>
     <string name="TelegramChatId">ChatId</string>
     <string name="TelegramMessageThreadId">Topic</string>

@@ -38,28 +38,40 @@ class ServerchanUtils {
                 msgInfo.getContentForSend(SettingUtils.smsTemplate)
             }
 
-            // 兼容Server酱³Sendkey，使用正则表达式提取数字部分
-            val matchResult = Regex("^sctp(\\d+)t", RegexOption.IGNORE_CASE).find(setting.sendKey)
-            val requestUrl = if (matchResult != null && matchResult.groups[1] != null) {
-                "https://${matchResult.groups[1]?.value}.push.ft07.com/send/${setting.sendKey}.send"
+            // Server酱 Max：SendKey 形如 scx-<uid>-<密钥>，走专属域名 /v1/send
+            // Server酱 Turbo：其余 SendKey 走 sctapi.ftqq.com（Server酱³ 已停运，不再支持）
+            val maxMatch = Regex("^scx-(\\d+)-").find(setting.sendKey)
+            val isMax = maxMatch != null
+            val requestUrl = if (isMax) {
+                "https://${maxMatch!!.groups[1]?.value}.max.ft07.com/v1/send"
             } else {
-                String.format("https://sctapi.ftqq.com/%s.send", setting.sendKey) // 默认推送地址
+                String.format("https://sctapi.ftqq.com/%s.send", setting.sendKey)
             }
 
             Log.i(TAG, "requestUrl:$requestUrl")
 
-            val request = XHttp.post(requestUrl)
-                .params("title", title)
-                .params("desp", content)
-
-            if (!TextUtils.isEmpty(setting.channel)) request.params("channel", setting.channel)
-            if (!TextUtils.isEmpty(setting.openid)) request.params("group", setting.openid)
+            val request = if (isMax) {
+                val body = mutableMapOf<String, Any>("title" to title, "desp" to content)
+                if (!TextUtils.isEmpty(setting.tags)) {
+                    body["tags"] = setting.tags.split("|").map { it.trim() }.filter { it.isNotEmpty() }
+                }
+                XHttp.post(requestUrl)
+                    .headers("Authorization", "Bearer ${setting.sendKey}")
+                    .upJson(Gson().toJson(body))
+            } else {
+                val req = XHttp.post(requestUrl)
+                    .params("title", title)
+                    .params("desp", content)
+                if (!TextUtils.isEmpty(setting.channel)) req.params("channel", setting.channel)
+                if (!TextUtils.isEmpty(setting.openid)) req.params("group", setting.openid)
+                req
+            }
 
             request.keepJson(true)
                 .retryCount(SettingUtils.requestRetryTimes) //超时重试的次数
                 .retryDelay(SettingUtils.requestDelayTime * 1000) //超时重试的延迟时间
                 .retryIncreaseDelay(SettingUtils.requestDelayTime * 1000) //超时重试叠加延时
-                .timeStamp(true) //url自动追加时间戳，避免缓存
+                .timeStamp(!isMax) //Max 接口不追加时间戳，避免专属域名校验异常
                 .addInterceptor(LoggingInterceptor(logId)) //增加一个log拦截器, 记录请求日志
                 .execute(object : SimpleCallBack<String>() {
 
@@ -73,7 +85,7 @@ class ServerchanUtils {
                     override fun onSuccess(response: String) {
                         Log.i(TAG, response)
                         val resp = Gson().fromJson(response, ServerchanResult::class.java)
-                        val status = if (resp?.code == 0L) 2 else 0
+                        val status = if (resp?.code == 0L || !resp?.pushid.isNullOrEmpty()) 2 else 0
                         SendUtils.updateLogs(logId, status, response)
                         SendUtils.senderLogic(status, msgInfo, rule, senderIndex, msgId)
                     }

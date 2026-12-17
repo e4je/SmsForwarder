@@ -39,7 +39,7 @@ import io.reactivex.disposables.Disposable
 import io.reactivex.schedulers.Schedulers
 import java.util.Date
 
-@Page(name = "Server酱·Turbo")
+@Page(name = "Server酱")
 @Suppress("PrivatePropertyName")
 class ServerchanFragment : BaseFragment<FragmentSendersServerchanBinding?>(), View.OnClickListener {
 
@@ -124,6 +124,7 @@ class ServerchanFragment : BaseFragment<FragmentSendersServerchanBinding?>(), Vi
                     binding!!.etSendKey.setText(settingVo.sendKey)
                     binding!!.etChannel.setText(settingVo.channel)
                     binding!!.etOpenid.setText(settingVo.openid)
+                    binding!!.etTags.setText(settingVo.tags)
                 }
             }
         })
@@ -218,7 +219,8 @@ class ServerchanFragment : BaseFragment<FragmentSendersServerchanBinding?>(), Vi
             }
         }
 
-        return ServerchanSetting(sendKey, channel, openid)
+        val tags = binding!!.etTags.text.toString().trim()
+        return ServerchanSetting(sendKey, channel, openid, tags = tags)
     }
 
     override fun onDestroyView() {

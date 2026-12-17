@@ -322,6 +322,9 @@
     <string name="server_chan_openid">抄送OpenID</string>
     <string name="server_chan_openid_tips">提示：只支持測試號和企業微信應用消息通道</string>
     <string name="server_chan_openid_hint">選填，多個openid用半角逗號,隔開</string>
+    <string name="server_chan_tags">Server醬 Max 標籤</string>
+    <string name="server_chan_tags_tips">提示：僅 Max 版（scx- 開頭 SendKey）生效</string>
+    <string name="server_chan_tags_hint">選填，多個標籤用豎線|隔開，例如 簡訊|驗證碼</string>
     <string name="TelegramApiToken">ApiToken 或 自定義代理地址(http開頭)</string>
     <string name="TelegramChatId">被通知人(或群組)的ChatId</string>
     <string name="TelegramMessageThreadId">被通知群組對應的Topic</string>
