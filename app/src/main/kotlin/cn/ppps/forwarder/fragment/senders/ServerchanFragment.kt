@@ -122,8 +122,6 @@ class ServerchanFragment : BaseFragment<FragmentSendersServerchanBinding?>(), Vi
                 Log.d(TAG, settingVo.toString())
                 if (settingVo != null) {
                     binding!!.etSendKey.setText(settingVo.sendKey)
-                    binding!!.etChannel.setText(settingVo.channel)
-                    binding!!.etOpenid.setText(settingVo.openid)
                     binding!!.etTags.setText(settingVo.tags)
                 }
             }
@@ -204,23 +202,11 @@ class ServerchanFragment : BaseFragment<FragmentSendersServerchanBinding?>(), Vi
         if (TextUtils.isEmpty(sendKey)) {
             throw Exception(getString(R.string.invalid_sendkey))
         }
-        val channel = binding!!.etChannel.text.toString().trim()
-        if (!TextUtils.isEmpty(channel)) {
-            val regex = """^\d+(\|\d+)?$""".toRegex()
-            if (!regex.matches(channel)) {
-                throw Exception(getString(R.string.invalid_channel))
-            }
+        if (!Regex("^scx-\\d+-").containsMatchIn(sendKey)) {
+            throw Exception("仅支持 Server酱 Max SendKey（scx- 开头）")
         }
-        val openid = binding!!.etOpenid.text.toString().trim()
-        if (!TextUtils.isEmpty(openid)) {
-            val regex = """^[A-Za-z\d\-_=]+(,[A-Za-z\d\-_=]+)?$""".toRegex()
-            if (!regex.matches(openid)) {
-                throw Exception(getString(R.string.invalid_openid))
-            }
-        }
-
         val tags = binding!!.etTags.text.toString().trim()
-        return ServerchanSetting(sendKey, channel, openid, tags = tags)
+        return ServerchanSetting(sendKey, tags = tags)
     }
 
     override fun onDestroyView() {

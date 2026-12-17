@@ -475,7 +475,7 @@
     <string name="webhook">Webhook</string>
     <string name="wework_robot">Wework Bot</string>
     <string name="wework_agent">Wework Agent</string>
-    <string name="server_chan">ServerChan</string>
+    <string name="server_chan">ServerChan Max</string>
     <string name="telegram">Telegram Bot</string>
     <string name="sms_menu">SMS</string>
     <string name="feishu">FeiShu Bot</string>

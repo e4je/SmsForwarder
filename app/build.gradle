@@ -87,7 +87,7 @@ android {
         }
 
         ndk {
-            abiFilters 'armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64'
+            abiFilters 'arm64-v8a' //精简版仅 arm64
         }
     }
 
@@ -377,8 +377,6 @@ dependencies {
     implementation 'com.github.getActivity:MultiLanguages:10.2'
 
     // https://jakartaee.github.io/mail-api/Android
-    implementation "com.sun.mail:jakarta.mail:2.0.2"
-    implementation "com.sun.activation:jakarta.activation:2.0.1"
 
     //国密算法SM4 的JAVA实现(基于BC实现)
     def bouncycastle_version = '1.77'
@@ -387,15 +385,10 @@ dependencies {
     //邮件 S/MIME 加密和签名
     //implementation "org.spongycastle:bcmail-jdk18on:$bouncycastle_version" //Android下报错
     //noinspection GradleDependency
-    implementation "org.bouncycastle:bcpkix-jdk18on:$bouncycastle_version"
     //implementation "org.bouncycastle:bctls-jdk18on:$bouncycastle_version"
     //邮件 PGP 加密和签名
     //implementation "org.bouncycastle:bcpg-jdk18on:$bouncycastle_version" //Thunderbird无法解密
-    //PGPainless: https://github.com/pgpainless/pgpainless
     //noinspection GradleDependency
-    implementation 'org.pgpainless:pgpainless-core:1.6.7'
-    //OpenKeychain OpenPGP API：https://github.com/open-keychain/openpgp-api
-    implementation 'org.sufficientlysecure:openpgp-api:10.0'
 
     //Android Keep Alive(安卓保活)，Cactus 集成双进程前台服务，JobScheduler，onePix(一像素)，WorkManager，无声音乐
     //https://github.com/gyf-dev/Cactus

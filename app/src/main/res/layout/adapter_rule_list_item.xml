@@ -32,7 +32,7 @@
                 android:id="@+id/iv_image"
                 android:layout_width="24dp"
                 android:layout_height="24dp"
-                android:src="@drawable/icon_dingtalk"
+                android:src="@drawable/icon_serverchan"
                 tools:ignore="ContentDescription" />
 
             <ImageView

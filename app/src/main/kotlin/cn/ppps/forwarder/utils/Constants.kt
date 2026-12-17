@@ -133,23 +133,8 @@ const val SENDER_LOGIC_UNTIL_FAIL = "UntilFail"
 const val SENDER_LOGIC_UNTIL_SUCCESS = "UntilSuccess"
 const val SENDER_LOGIC_RETRY = "Retry"
 
-//发送通道
-const val TYPE_DINGTALK_GROUP_ROBOT = 0
-const val TYPE_EMAIL = 1
-const val TYPE_BARK = 2
-const val TYPE_WEBHOOK = 3
-const val TYPE_WEWORK_ROBOT = 4
-const val TYPE_WEWORK_AGENT = 5
+//发送通道（精简版仅保留 Server酱 Max，type 值保持 6 兼容已有数据）
 const val TYPE_SERVERCHAN = 6
-const val TYPE_TELEGRAM = 7
-const val TYPE_SMS = 8
-const val TYPE_FEISHU = 9
-const val TYPE_PUSHPLUS = 10
-const val TYPE_GOTIFY = 11
-const val TYPE_DINGTALK_INNER_ROBOT = 12
-const val TYPE_FEISHU_APP = 13
-const val TYPE_URL_SCHEME = 14
-const val TYPE_SOCKET = 15
 
 //前台服务
 const val FRONT_NOTIFY_ID = 0x1010
