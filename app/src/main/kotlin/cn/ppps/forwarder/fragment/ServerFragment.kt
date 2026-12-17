@@ -11,22 +11,18 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.CompoundButton
 import android.widget.RadioGroup
-import androidx.core.content.ContextCompat
 import cn.ppps.forwarder.App
 import cn.ppps.forwarder.R
 import cn.ppps.forwarder.core.BaseFragment
 import cn.ppps.forwarder.databinding.FragmentServerBinding
 import cn.ppps.forwarder.service.ForegroundService
 import cn.ppps.forwarder.service.HttpServerService
-import cn.ppps.forwarder.service.LocationService
-import cn.ppps.forwarder.utils.ACTION_RESTART
 import cn.ppps.forwarder.utils.ACTION_UPDATE_NOTIFICATION
 import cn.ppps.forwarder.utils.Base64
 import cn.ppps.forwarder.utils.HTTP_SERVER_PORT
 import cn.ppps.forwarder.utils.HttpServerUtils
 import cn.ppps.forwarder.utils.Log
 import cn.ppps.forwarder.utils.SM4Crypt
-import cn.ppps.forwarder.utils.SettingUtils
 import cn.ppps.forwarder.utils.XToastUtils
 import com.hjq.permissions.OnPermissionCallback
 import com.hjq.permissions.XXPermissions
@@ -134,7 +130,6 @@ class ServerFragment : BaseFragment<FragmentServerBinding?>(), View.OnClickListe
             else -> {}
         }
         binding!!.rgSafetyMeasures.check(safetyMeasuresId)
-        updateCloneEncryptionRequirement()
         binding!!.rgSafetyMeasures.setOnCheckedChangeListener { _: RadioGroup?, checkedId: Int ->
             var safetyMeasures = 0
             binding!!.layoutSignKey.visibility = View.GONE
@@ -167,11 +162,6 @@ class ServerFragment : BaseFragment<FragmentServerBinding?>(), View.OnClickListe
             if (safetyMeasures == 1 && !HttpServerUtils.isSignKeyConfigured()) {
                 binding!!.etSignKey.setText(HttpServerUtils.generateServerSignKey())
                 XToastUtils.info(getString(R.string.sign_key_required_tips))
-            }
-            updateCloneEncryptionRequirement()
-            if (!HttpServerUtils.isCloneEncryptionEnabled()) {
-                HttpServerUtils.enableApiClone = false
-                binding!!.sbApiClone.isChecked = false
             }
             if (safetyMeasures == 0) {
                 updateLocalIpOnly(true)
@@ -238,19 +228,6 @@ class ServerFragment : BaseFragment<FragmentServerBinding?>(), View.OnClickListe
             }
         })
 
-        if (!HttpServerUtils.isCloneEncryptionEnabled()) {
-            HttpServerUtils.enableApiClone = false
-        }
-        binding!!.sbApiClone.isChecked = HttpServerUtils.enableApiClone
-        binding!!.sbApiClone.setOnCheckedChangeListener { _: CompoundButton?, isChecked: Boolean ->
-            if (isChecked && !HttpServerUtils.isCloneEncryptionEnabled()) {
-                XToastUtils.error(R.string.clone_encryption_required)
-                binding!!.sbApiClone.isChecked = false
-                return@setOnCheckedChangeListener
-            }
-            HttpServerUtils.enableApiClone = isChecked
-        }
-
         binding!!.sbApiSendSms.isChecked = HttpServerUtils.enableApiSmsSend
         binding!!.sbApiSendSms.setOnCheckedChangeListener { _: CompoundButton?, isChecked: Boolean ->
             HttpServerUtils.enableApiSmsSend = isChecked
@@ -263,61 +240,9 @@ class ServerFragment : BaseFragment<FragmentServerBinding?>(), View.OnClickListe
             if (isChecked) checkReadSmsPermission()
         }
 
-        binding!!.sbApiQueryCall.isChecked = HttpServerUtils.enableApiCallQuery
-        binding!!.sbApiQueryCall.setOnCheckedChangeListener { _: CompoundButton?, isChecked: Boolean ->
-            HttpServerUtils.enableApiCallQuery = isChecked
-            if (isChecked) checkCallPermission()
-        }
-
-        binding!!.sbApiQueryContacts.isChecked = HttpServerUtils.enableApiContactQuery
-        binding!!.sbApiQueryContacts.setOnCheckedChangeListener { _: CompoundButton?, isChecked: Boolean ->
-            HttpServerUtils.enableApiContactQuery = isChecked
-            if (isChecked) checkContactsPermission()
-        }
-
-        binding!!.sbApiAddContacts.isChecked = HttpServerUtils.enableApiContactAdd
-        binding!!.sbApiAddContacts.setOnCheckedChangeListener { _: CompoundButton?, isChecked: Boolean ->
-            HttpServerUtils.enableApiContactAdd = isChecked
-            if (isChecked) checkContactsPermission()
-        }
-
         binding!!.sbApiQueryBattery.isChecked = HttpServerUtils.enableApiBatteryQuery
         binding!!.sbApiQueryBattery.setOnCheckedChangeListener { _: CompoundButton?, isChecked: Boolean ->
             HttpServerUtils.enableApiBatteryQuery = isChecked
-        }
-
-        binding!!.sbApiWol.isChecked = HttpServerUtils.enableApiWol
-        binding!!.sbApiWol.setOnCheckedChangeListener { _: CompoundButton?, isChecked: Boolean ->
-            HttpServerUtils.enableApiWol = isChecked
-        }
-
-        binding!!.sbApiConfigQuery.isChecked = HttpServerUtils.enableApiConfigQuery
-        binding!!.sbApiConfigQuery.setOnCheckedChangeListener { _: CompoundButton?, isChecked: Boolean ->
-            HttpServerUtils.enableApiConfigQuery = isChecked
-        }
-
-        binding!!.sbApiLocation.isChecked = HttpServerUtils.enableApiLocation
-        binding!!.sbApiLocation.setOnCheckedChangeListener { _: CompoundButton?, isChecked: Boolean ->
-            if (isChecked && !SettingUtils.enableLocation) {
-                XToastUtils.error(getString(R.string.api_location_permission_tips))
-                binding!!.sbApiLocation.isChecked = false
-                return@setOnCheckedChangeListener
-            }
-
-            HttpServerUtils.enableApiLocation = isChecked
-            if (ServiceUtils.isServiceRunning("cn.ppps.forwarder.service.HttpServerService")) {
-                Log.d("ServerFragment", "onClick: 重启服务")
-                Intent(appContext, HttpServerService::class.java).also {
-                    appContext?.stopService(it)
-                    Thread.sleep(500)
-                    appContext?.startService(it)
-                }
-                refreshButtonText()
-            }
-            //重启前台服务，启动/停止定位服务
-            val serviceIntent = Intent(requireContext(), LocationService::class.java)
-            serviceIntent.action = ACTION_RESTART
-            requireContext().startService(serviceIntent)
         }
 
     }
@@ -334,9 +259,6 @@ class ServerFragment : BaseFragment<FragmentServerBinding?>(), View.OnClickListe
                 //检查权限是否获取
                 checkSendSmsPermission()
                 checkReadSmsPermission()
-                checkCallPermission()
-                checkContactsPermission()
-                checkLocationPermission()
                 Intent(appContext, HttpServerService::class.java).also {
                     if (ServiceUtils.isServiceRunning("cn.ppps.forwarder.service.HttpServerService")) {
                         appContext?.stopService(it)
@@ -482,10 +404,6 @@ class ServerFragment : BaseFragment<FragmentServerBinding?>(), View.OnClickListe
         HttpServerUtils.serverLocalIpOnly = localIpOnly
     }
 
-    private fun updateCloneEncryptionRequirement() {
-        val colorRes = if (HttpServerUtils.isCloneEncryptionEnabled()) R.color.gray_text_light else R.color.red
-        binding!!.tvCloneEncryptionRequirement.setTextColor(ContextCompat.getColor(requireContext(), colorRes))
-    }
 
     private fun displayListenIp(): String {
         if (HttpServerUtils.serverLocalIpOnly) return "127.0.0.1"
@@ -580,86 +498,8 @@ class ServerFragment : BaseFragment<FragmentServerBinding?>(), View.OnClickListe
             })
     }
 
-    //电话权限
-    private fun checkCallPermission() {
-        XXPermissions.with(this)
-            // 读取电话状态
-            .permission(PermissionLists.getReadPhoneStatePermission())
-            // 读取手机号码
-            .permission(PermissionLists.getReadPhoneNumbersPermission())
-            // 读取通话记录
-            .permission(PermissionLists.getReadCallLogPermission())
-            .request(object : OnPermissionCallback {
-                override fun onResult(grantedList: MutableList<IPermission>, deniedList: MutableList<IPermission>) {
-                    val allGranted = deniedList.isEmpty()
-                    if (!allGranted) {
-                        // 判断请求失败的权限是否被用户勾选了不再询问的选项
-                        val doNotAskAgain = XXPermissions.isDoNotAskAgainPermissions(requireActivity(), deniedList)
-                        if (doNotAskAgain) {
-                            XToastUtils.error(R.string.toast_denied_never)
-                            XXPermissions.startPermissionActivity(requireContext(), deniedList)
-                        }
-                        // 处理权限请求失败的逻辑
-                        XToastUtils.error(R.string.toast_denied)
-                        HttpServerUtils.enableApiCallQuery = false
-                        binding!!.sbApiQueryCall.isChecked = false
-                        return
-                    }
-                }
-            })
-    }
 
-    //联系人权限
-    private fun checkContactsPermission() {
-        XXPermissions.with(this)
-            .permission(PermissionLists.getReadContactsPermission())
-            .permission(PermissionLists.getWriteContactsPermission())
-            .request(object : OnPermissionCallback {
-                override fun onResult(grantedList: MutableList<IPermission>, deniedList: MutableList<IPermission>) {
-                    val allGranted = deniedList.isEmpty()
-                    if (!allGranted) {
-                        // 判断请求失败的权限是否被用户勾选了不再询问的选项
-                        val doNotAskAgain = XXPermissions.isDoNotAskAgainPermissions(requireActivity(), deniedList)
-                        if (doNotAskAgain) {
-                            XToastUtils.error(R.string.toast_denied_never)
-                            XXPermissions.startPermissionActivity(requireContext(), deniedList)
-                        }
-                        // 处理权限请求失败的逻辑
-                        XToastUtils.error(R.string.toast_denied)
-                        HttpServerUtils.enableApiCallQuery = false
-                        binding!!.sbApiQueryCall.isChecked = false
-                        return
-                    }
-                }
-            })
-    }
 
-    //定位权限
-    private fun checkLocationPermission() {
-        XXPermissions.with(this)
-            .permission(PermissionLists.getAccessCoarseLocationPermission())
-            .permission(PermissionLists.getAccessFineLocationPermission())
-            .permission(PermissionLists.getAccessBackgroundLocationPermission())
-            .permission(PermissionLists.getReadPhoneStatePermission())
-            .request(object : OnPermissionCallback {
-                override fun onResult(grantedList: MutableList<IPermission>, deniedList: MutableList<IPermission>) {
-                    val allGranted = deniedList.isEmpty()
-                    if (!allGranted) {
-                        // 判断请求失败的权限是否被用户勾选了不再询问的选项
-                        val doNotAskAgain = XXPermissions.isDoNotAskAgainPermissions(requireActivity(), deniedList)
-                        if (doNotAskAgain) {
-                            XToastUtils.error(R.string.toast_denied_never)
-                            XXPermissions.startPermissionActivity(requireContext(), deniedList)
-                        }
-                        // 处理权限请求失败的逻辑
-                        XToastUtils.error(R.string.toast_denied)
-                        HttpServerUtils.enableApiLocation = false
-                        binding!!.sbApiLocation.isChecked = false
-                        return
-                    }
-                }
-            })
-    }
 
     override fun onDestroy() {
         super.onDestroy()

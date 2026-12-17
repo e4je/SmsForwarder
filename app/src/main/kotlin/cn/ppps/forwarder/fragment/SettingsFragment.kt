@@ -6,7 +6,6 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.location.Criteria
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
@@ -36,11 +35,9 @@ import cn.ppps.forwarder.adapter.spinner.AppListSpinnerAdapter
 import cn.ppps.forwarder.core.BaseFragment
 import cn.ppps.forwarder.databinding.FragmentSettingsBinding
 import cn.ppps.forwarder.entity.SimInfo
-import cn.ppps.forwarder.fragment.client.CloneFragment
 import cn.ppps.forwarder.receiver.BootCompletedReceiver
 import cn.ppps.forwarder.service.BluetoothScanService
 import cn.ppps.forwarder.service.ForegroundService
-import cn.ppps.forwarder.service.LocationService
 import cn.ppps.forwarder.service.NotificationService
 import cn.ppps.forwarder.utils.ACTION_RESTART
 import cn.ppps.forwarder.utils.ACTION_START
@@ -54,7 +51,6 @@ import cn.ppps.forwarder.utils.EVENT_LOAD_APP_LIST
 import cn.ppps.forwarder.utils.EXTRA_UPDATE_NOTIFICATION
 import cn.ppps.forwarder.utils.KEY_DEFAULT_SELECTION
 import cn.ppps.forwarder.utils.KeepAliveUtils
-import cn.ppps.forwarder.utils.LocationUtils
 import cn.ppps.forwarder.utils.Log
 import cn.ppps.forwarder.utils.PhoneUtils
 import cn.ppps.forwarder.utils.ProximitySensorScreenHelper
@@ -120,15 +116,6 @@ class SettingsFragment : BaseFragment<FragmentSettingsBinding?>(), View.OnClickL
                 GuideTipsDialog.showTipsForce(requireContext())
             }
         })
-        titleBar!!.addAction(object : TitleBar.ImageAction(R.drawable.ic_restore) {
-            @SingleClick
-            override fun performAction(view: View) {
-                PageOption.to(CloneFragment::class.java)
-                    .putInt(KEY_DEFAULT_SELECTION, 1) //默认离线模式
-                    .setNewActivity(true)
-                    .open(this@SettingsFragment)
-            }
-        })
         return titleBar
     }
 
@@ -148,8 +135,6 @@ class SettingsFragment : BaseFragment<FragmentSettingsBinding?>(), View.OnClickL
 
         //发现蓝牙设备服务
         switchEnableBluetooth(binding!!.sbEnableBluetooth, binding!!.layoutBluetoothSetting, binding!!.xsbScanInterval, binding!!.scbIgnoreAnonymous)
-        //GPS定位功能
-        switchEnableLocation(binding!!.sbEnableLocation, binding!!.layoutLocationSetting, binding!!.rgAccuracy, binding!!.rgPowerRequirement, binding!!.xsbMinInterval, binding!!.xsbMinDistance)
         //短信指令
         switchEnableSmsCommand(binding!!.sbEnableSmsCommand, binding!!.etSafePhone)
         //靠近听筒关屏
@@ -178,8 +163,6 @@ class SettingsFragment : BaseFragment<FragmentSettingsBinding?>(), View.OnClickL
         batterySetting(binding!!.layoutBatterySetting, binding!!.sbBatterySetting)
         //不在最近任务列表中显示
         switchExcludeFromRecents(binding!!.layoutExcludeFromRecents, binding!!.sbExcludeFromRecents)
-        //Cactus增强保活措施
-        switchEnableCactus(binding!!.sbEnableCactus, binding!!.scbPlaySilenceMusic, binding!!.scbOnePixelActivity, binding!!.layoutMusicInterval, binding!!.xsbMusicInterval)
         //接口请求失败重试时间间隔
         editRetryDelayTime(binding!!.xsbRetryTimes, binding!!.xsbDelayTime, binding!!.xsbTimeout)
 
@@ -205,8 +188,6 @@ class SettingsFragment : BaseFragment<FragmentSettingsBinding?>(), View.OnClickL
         switchSmsTemplate(binding!!.sbSmsTemplate)
         //自定义模板
         editSmsTemplate(binding!!.etSmsTemplate)
-        //纯客户端模式
-        switchDirectlyToClient(binding!!.sbDirectlyToClient)
         //纯自动任务模式
         switchDirectlyToTask(binding!!.sbDirectlyToTask)
         //调试模式
@@ -410,8 +391,6 @@ class SettingsFragment : BaseFragment<FragmentSettingsBinding?>(), View.OnClickL
                     .permission(PermissionLists.getReadPhoneStatePermission())
                     // 读取手机号码
                     .permission(PermissionLists.getReadPhoneNumbersPermission())
-                    // 读取通话记录
-                    .permission(PermissionLists.getReadCallLogPermission())
                     // 读取联系人
                     .permission(PermissionLists.getReadContactsPermission())
                     .request(object : OnPermissionCallback {
@@ -605,120 +584,7 @@ class SettingsFragment : BaseFragment<FragmentSettingsBinding?>(), View.OnClickL
         requireContext().startService(serviceIntent)
     }
 
-    //GPS定位服务
-    private fun switchEnableLocation(@SuppressLint("UseSwitchCompatOrMaterialCode") sbEnableLocation: SwitchButton, layoutLocationSetting: LinearLayout, rgAccuracy: RadioGroup, rgPowerRequirement: RadioGroup, xsbMinInterval: XSeekBar, xsbMinDistance: XSeekBar) {
-        sbEnableLocation.setOnCheckedChangeListener { _: CompoundButton?, isChecked: Boolean ->
-            SettingUtils.enableLocation = isChecked
-            layoutLocationSetting.visibility = if (isChecked) View.VISIBLE else View.GONE
-            if (isChecked) {
-                XXPermissions.with(this)
-                    .permission(PermissionLists.getAccessCoarseLocationPermission())
-                    .permission(PermissionLists.getAccessFineLocationPermission())
-                    .permission(PermissionLists.getAccessBackgroundLocationPermission())
-                    .request(object : OnPermissionCallback {
-                        override fun onResult(grantedList: MutableList<IPermission>, deniedList: MutableList<IPermission>) {
-                            val allGranted = deniedList.isEmpty()
-                            if (!allGranted) {
-                                // 判断请求失败的权限是否被用户勾选了不再询问的选项
-                                val doNotAskAgain = XXPermissions.isDoNotAskAgainPermissions(requireActivity(), deniedList)
-                                if (doNotAskAgain) {
-                                    XToastUtils.error(getString(R.string.enable_location) + ": " + getString(R.string.toast_denied_never))
-                                    XXPermissions.startPermissionActivity(requireContext(), deniedList)
-                                }
-                                // 处理权限请求失败的逻辑
-                                XToastUtils.error(getString(R.string.enable_location) + ": " + getString(R.string.toast_denied))
-                                SettingUtils.enableLocation = false
-                                sbEnableLocation.isChecked = false
-                                restartLocationService(ACTION_STOP)
-                                return
-                            }
-                            restartLocationService(ACTION_START)
-                        }
-                    })
-            } else {
-                restartLocationService(ACTION_STOP)
-            }
-        }
-        val isEnable = SettingUtils.enableLocation
-        sbEnableLocation.isChecked = isEnable
-        layoutLocationSetting.visibility = if (isEnable) View.VISIBLE else View.GONE
 
-        //设置位置精度：高精度（默认）
-        rgAccuracy.check(
-            when (SettingUtils.locationAccuracy) {
-                Criteria.ACCURACY_FINE -> R.id.rb_accuracy_fine
-                Criteria.ACCURACY_COARSE -> R.id.rb_accuracy_coarse
-                Criteria.NO_REQUIREMENT -> R.id.rb_accuracy_no_requirement
-                else -> R.id.rb_accuracy_fine
-            }
-        )
-        rgAccuracy.setOnCheckedChangeListener { _: RadioGroup?, checkedId: Int ->
-            SettingUtils.locationAccuracy = when (checkedId) {
-                R.id.rb_accuracy_fine -> Criteria.ACCURACY_FINE
-                R.id.rb_accuracy_coarse -> Criteria.ACCURACY_COARSE
-                R.id.rb_accuracy_no_requirement -> Criteria.NO_REQUIREMENT
-                else -> Criteria.ACCURACY_FINE
-            }
-            restartLocationService()
-        }
-
-        //设置电量消耗：低电耗（默认）
-        rgPowerRequirement.check(
-            when (SettingUtils.locationPowerRequirement) {
-                Criteria.POWER_HIGH -> R.id.rb_power_requirement_high
-                Criteria.POWER_MEDIUM -> R.id.rb_power_requirement_medium
-                Criteria.POWER_LOW -> R.id.rb_power_requirement_low
-                Criteria.NO_REQUIREMENT -> R.id.rb_power_requirement_no_requirement
-                else -> R.id.rb_power_requirement_low
-            }
-        )
-        rgPowerRequirement.setOnCheckedChangeListener { _: RadioGroup?, checkedId: Int ->
-            SettingUtils.locationPowerRequirement = when (checkedId) {
-                R.id.rb_power_requirement_high -> Criteria.POWER_HIGH
-                R.id.rb_power_requirement_medium -> Criteria.POWER_MEDIUM
-                R.id.rb_power_requirement_low -> Criteria.POWER_LOW
-                R.id.rb_power_requirement_no_requirement -> Criteria.NO_REQUIREMENT
-                else -> Criteria.POWER_LOW
-            }
-            restartLocationService()
-        }
-
-        //设置位置更新最小时间间隔（单位：毫秒）； 默认间隔：10000毫秒，最小间隔：1000毫秒
-        xsbMinInterval.setDefaultValue((SettingUtils.locationMinInterval / 1000).toInt())
-        xsbMinInterval.setOnSeekBarListener { _: XSeekBar?, newValue: Int ->
-            if (newValue * 1000L != SettingUtils.locationMinInterval) {
-                SettingUtils.locationMinInterval = newValue * 1000L
-                restartLocationService()
-            }
-        }
-
-        //设置位置更新最小距离（单位：米）；默认距离：0米
-        xsbMinDistance.setDefaultValue(SettingUtils.locationMinDistance)
-        xsbMinDistance.setOnSeekBarListener { _: XSeekBar?, newValue: Int ->
-            if (newValue != SettingUtils.locationMinDistance) {
-                SettingUtils.locationMinDistance = newValue
-                restartLocationService()
-            }
-        }
-    }
-
-    //重启定位服务
-    private fun restartLocationService(action: String = ACTION_RESTART) {
-        if (!initViewsFinished) return
-        Log.d(TAG, "restartLocationService, action: $action")
-        val serviceIntent = Intent(requireContext(), LocationService::class.java)
-        //如果定位功能已启用，但是系统定位功能不可用，则关闭定位功能
-        if (SettingUtils.enableLocation && (!LocationUtils.isLocationEnabled(App.context) || !LocationUtils.hasLocationCapability(App.context))) {
-            XToastUtils.error(getString(R.string.toast_location_not_enabled))
-            SettingUtils.enableLocation = false
-            binding!!.sbEnableLocation.isChecked = false
-            binding!!.layoutLocationSetting.visibility = View.GONE
-            serviceIntent.action = ACTION_STOP
-        } else {
-            serviceIntent.action = action
-        }
-        requireContext().startService(serviceIntent)
-    }
 
     //接受短信指令
     @SuppressLint("UseSwitchCompatOrMaterialCode")
@@ -933,47 +799,6 @@ class SettingsFragment : BaseFragment<FragmentSettingsBinding?>(), View.OnClickL
         }
     }
 
-    //Cactus增强保活措施
-    @SuppressLint("UseSwitchCompatOrMaterialCode")
-    private fun switchEnableCactus(sbEnableCactus: SwitchButton, scbPlaySilenceMusic: SmoothCheckBox, scbOnePixelActivity: SmoothCheckBox, layoutMusicInterval: LinearLayout, xsbMusicInterval: XSeekBar) {
-        val layoutCactusOptional: LinearLayout = binding!!.layoutCactusOptional
-        val isEnable: Boolean = SettingUtils.enableCactus
-        sbEnableCactus.isChecked = isEnable
-        layoutCactusOptional.visibility = if (isEnable) View.VISIBLE else View.GONE
-        layoutMusicInterval.visibility = if (isEnable && SettingUtils.enablePlaySilenceMusic) View.VISIBLE else View.GONE
-
-        sbEnableCactus.setOnCheckedChangeListener { _: CompoundButton?, isChecked: Boolean ->
-            layoutCactusOptional.visibility = if (isChecked) View.VISIBLE else View.GONE
-            layoutMusicInterval.visibility = if (isChecked && SettingUtils.enablePlaySilenceMusic) View.VISIBLE else View.GONE
-            SettingUtils.enableCactus = isChecked
-            XToastUtils.warning(getString(R.string.need_to_restart))
-        }
-
-        scbPlaySilenceMusic.isChecked = SettingUtils.enablePlaySilenceMusic
-        scbPlaySilenceMusic.setOnCheckedChangeListener { _: SmoothCheckBox, isChecked: Boolean ->
-            SettingUtils.enablePlaySilenceMusic = isChecked
-            layoutMusicInterval.visibility = if (isChecked) View.VISIBLE else View.GONE
-            XToastUtils.warning(getString(R.string.need_to_restart))
-        }
-
-        if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.P) {
-            binding!!.layoutOnePixelActivity.visibility = View.VISIBLE
-        }
-        scbOnePixelActivity.isChecked = SettingUtils.enableOnePixelActivity
-        scbOnePixelActivity.setOnCheckedChangeListener { _: SmoothCheckBox, isChecked: Boolean ->
-            SettingUtils.enableOnePixelActivity = isChecked
-            XToastUtils.warning(getString(R.string.need_to_restart))
-        }
-
-        xsbMusicInterval.setDefaultValue(SettingUtils.musicInterval)
-        xsbMusicInterval.setOnSeekBarListener { _: XSeekBar?, newValue: Int ->
-            if (newValue != SettingUtils.musicInterval) {
-                SettingUtils.musicInterval = newValue
-                XToastUtils.warning(getString(R.string.need_to_restart))
-            }
-        }
-    }
-
     //接口请求失败重试时间间隔
     private fun editRetryDelayTime(xsbRetryTimes: XSeekBar, xsbDelayTime: XSeekBar, xsbTimeout: XSeekBar) {
         xsbRetryTimes.setDefaultValue(SettingUtils.requestRetryTimes)
@@ -1118,18 +943,6 @@ class SettingsFragment : BaseFragment<FragmentSettingsBinding?>(), View.OnClickL
         })
     }
 
-    //纯客户端模式
-    private fun switchDirectlyToClient(@SuppressLint("UseSwitchCompatOrMaterialCode") switchDirectlyToClient: SwitchButton) {
-        switchDirectlyToClient.isChecked = SettingUtils.enablePureClientMode
-        switchDirectlyToClient.setOnCheckedChangeListener { _: CompoundButton?, isChecked: Boolean ->
-            SettingUtils.enablePureClientMode = isChecked
-            if (isChecked) {
-                MaterialDialog.Builder(requireContext()).content(getString(R.string.enabling_pure_client_mode)).positiveText(R.string.lab_yes).onPositive { _: MaterialDialog?, _: DialogAction? ->
-                    XUtil.exitApp()
-                }.negativeText(R.string.lab_no).show()
-            }
-        }
-    }
 
     //纯自动任务模式
     private fun switchDirectlyToTask(@SuppressLint("UseSwitchCompatOrMaterialCode") switchDirectlyToTask: SwitchButton) {

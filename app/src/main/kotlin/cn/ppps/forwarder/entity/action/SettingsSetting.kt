@@ -19,11 +19,6 @@ data class SettingsSetting(
     var enableCancelAppNotify: Boolean = SettingUtils.enableCancelAppNotify, //是否转发应用通知——自动消除通知
     var enableNotUserPresent: Boolean = SettingUtils.enableNotUserPresent, //是否转发应用通知——仅锁屏状态
 
-    var enableLocation: Boolean = SettingUtils.enableLocation, //是否启用定位功能
-    var locationAccuracy: Int = SettingUtils.locationAccuracy, //设置位置精度
-    var locationPowerRequirement: Int = SettingUtils.locationPowerRequirement, //设置电量消耗
-    var locationMinInterval: Long = SettingUtils.locationMinInterval, //设置最小更新间隔
-    var locationMinDistance: Int = SettingUtils.locationMinDistance, //设置最小更新距离
 
     var enableSmsCommand: Boolean = SettingUtils.enableSmsCommand, //是否接受短信指令
     var smsCommandSafePhone: String = SettingUtils.smsCommandSafePhone, //短信指令安全手机号

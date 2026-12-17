@@ -10,7 +10,6 @@ import cn.ppps.forwarder.entity.condition.BatterySetting
 import cn.ppps.forwarder.entity.condition.BluetoothSetting
 import cn.ppps.forwarder.entity.condition.ChargeSetting
 import cn.ppps.forwarder.entity.condition.CronSetting
-import cn.ppps.forwarder.entity.condition.LocationSetting
 import cn.ppps.forwarder.entity.condition.LockScreenSetting
 import cn.ppps.forwarder.entity.condition.NetworkSetting
 import cn.ppps.forwarder.entity.condition.SimSetting
@@ -22,19 +21,13 @@ import cn.ppps.forwarder.utils.TASK_CONDITION_BLUETOOTH
 import cn.ppps.forwarder.utils.TASK_CONDITION_CALL
 import cn.ppps.forwarder.utils.TASK_CONDITION_CHARGE
 import cn.ppps.forwarder.utils.TASK_CONDITION_CRON
-import cn.ppps.forwarder.utils.TASK_CONDITION_LEAVE_ADDRESS
 import cn.ppps.forwarder.utils.TASK_CONDITION_LOCK_SCREEN
 import cn.ppps.forwarder.utils.TASK_CONDITION_NETWORK
 import cn.ppps.forwarder.utils.TASK_CONDITION_SIM
 import cn.ppps.forwarder.utils.TASK_CONDITION_SMS
-import cn.ppps.forwarder.utils.TASK_CONDITION_TO_ADDRESS
 import gatewayapps.crondroid.CronExpression
 import java.util.Date
-import kotlin.math.atan2
-import kotlin.math.cos
 import kotlin.math.min
-import kotlin.math.sin
-import kotlin.math.sqrt
 
 /**
  * 自动任务条件工具类
@@ -78,39 +71,6 @@ class ConditionUtils private constructor() {
                         }
 
                         Log.d(TAG, "TASK-$taskId：cron condition is satisfied")
-                    }
-
-                    TASK_CONDITION_TO_ADDRESS, TASK_CONDITION_LEAVE_ADDRESS -> {
-                        val locationSetting = Gson().fromJson(condition.setting, LocationSetting::class.java)
-                        if (locationSetting == null) {
-                            Log.d(TAG, "TASK-$taskId：locationSetting is null")
-                            continue
-                        }
-
-                        val locationOld = TaskUtils.locationInfoOld
-                        val locationNew = TaskUtils.locationInfoNew
-                        if (locationSetting.calcType == "distance") {
-                            val distanceOld = calculateDistance(locationOld.latitude, locationOld.longitude, locationSetting.latitude, locationSetting.longitude)
-                            val distanceNew = calculateDistance(locationNew.latitude, locationNew.longitude, locationSetting.latitude, locationSetting.longitude)
-                            if (locationSetting.type == "to" && distanceOld > locationSetting.distance && distanceNew <= locationSetting.distance) {
-                                Log.d(TAG, "TASK-$taskId：TO_ADDRESS distanceOld = $distanceOld, distanceNew = $distanceNew, locationSetting = $locationSetting")
-                                continue
-                            } else if (locationSetting.type == "leave" && distanceOld <= locationSetting.distance && distanceNew > locationSetting.distance) {
-                                Log.d(TAG, "TASK-$taskId：LEAVE_ADDRESS distanceOld = $distanceOld, distanceNew = $distanceNew, locationSetting = $locationSetting")
-                                continue
-                            }
-                        } else if (locationSetting.calcType == "address") {
-                            if (locationSetting.type == "to" && !locationOld.address.contains(locationSetting.address) && locationNew.address.contains(locationSetting.address)) {
-                                Log.d(TAG, "TASK-$taskId：TO_ADDRESS locationOld = $locationOld, locationNew = $locationNew, locationSetting = $locationSetting")
-                                continue
-                            } else if (locationSetting.type == "leave" && locationOld.address.contains(locationSetting.address) && !locationNew.address.contains(locationSetting.address)) {
-                                Log.d(TAG, "TASK-$taskId：LEAVE_ADDRESS locationOld = $locationOld, locationNew = $locationNew, locationSetting = $locationSetting")
-                                continue
-                            }
-                        }
-
-                        Log.d(TAG, "TASK-$taskId：location is not match, locationOld = $locationOld, locationNew = $locationNew, locationSetting = $locationSetting")
-                        return false
                     }
 
                     TASK_CONDITION_NETWORK -> {
@@ -284,15 +244,6 @@ class ConditionUtils private constructor() {
             return true
         }
 
-        //计算两个经纬度之间的距离
-        fun calculateDistance(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
-            val earthRadius = 6378137.0 // 地球平均半径，单位：米
-            val latDistance = Math.toRadians(lat2 - lat1)
-            val lonDistance = Math.toRadians(lon2 - lon1)
-            val a = sin(latDistance / 2) * sin(latDistance / 2) + cos(Math.toRadians(lat1)) * cos(Math.toRadians(lat2)) * sin(lonDistance / 2) * sin(lonDistance / 2)
-            val c = 2 * atan2(sqrt(a), sqrt(1 - a))
-            return earthRadius * c
-        }
 
     }
 }

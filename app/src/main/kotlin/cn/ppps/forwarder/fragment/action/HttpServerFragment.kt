@@ -24,7 +24,6 @@ import cn.ppps.forwarder.utils.KEY_BACK_DATA_ACTION
 import cn.ppps.forwarder.utils.KEY_BACK_DESCRIPTION_ACTION
 import cn.ppps.forwarder.utils.KEY_EVENT_DATA_ACTION
 import cn.ppps.forwarder.utils.Log
-import cn.ppps.forwarder.utils.SettingUtils
 import cn.ppps.forwarder.utils.TASK_ACTION_HTTPSERVER
 import cn.ppps.forwarder.utils.TaskWorker
 import cn.ppps.forwarder.utils.XToastUtils
@@ -88,14 +87,8 @@ class HttpServerFragment : BaseFragment<FragmentTasksActionHttpServerBinding?>()
             Log.d(TAG, "initViews settingVo:$settingVo")
         }
         binding!!.rgHttpServerState.check(if (settingVo.action == "start") R.id.rb_start_server else R.id.rb_stop_server)
-        binding!!.sbApiClone.isChecked = settingVo.enableApiClone
         binding!!.sbApiQuerySms.isChecked = settingVo.enableApiSmsQuery
         binding!!.sbApiSendSms.isChecked = settingVo.enableApiSmsSend
-        binding!!.sbApiQueryCall.isChecked = settingVo.enableApiCallQuery
-        binding!!.sbApiQueryContacts.isChecked = settingVo.enableApiContactQuery
-        binding!!.sbApiAddContacts.isChecked = settingVo.enableApiContactAdd
-        binding!!.sbApiWol.isChecked = settingVo.enableApiWol
-        binding!!.sbApiLocation.isChecked = settingVo.enableApiLocation
         binding!!.sbApiQueryBattery.isChecked = settingVo.enableApiBatteryQuery
     }
 
@@ -118,25 +111,6 @@ class HttpServerFragment : BaseFragment<FragmentTasksActionHttpServerBinding?>()
             if (isChecked) checkReadSmsPermission()
         }
 
-        binding!!.sbApiQueryCall.setOnCheckedChangeListener { _: CompoundButton?, isChecked: Boolean ->
-            if (isChecked) checkCallPermission()
-        }
-
-        binding!!.sbApiQueryContacts.setOnCheckedChangeListener { _: CompoundButton?, isChecked: Boolean ->
-            if (isChecked) checkContactsPermission()
-        }
-
-        binding!!.sbApiAddContacts.setOnCheckedChangeListener { _: CompoundButton?, isChecked: Boolean ->
-            if (isChecked) checkContactsPermission()
-        }
-
-        binding!!.sbApiLocation.setOnCheckedChangeListener { _: CompoundButton?, isChecked: Boolean ->
-            if (isChecked && !SettingUtils.enableLocation) {
-                XToastUtils.error(getString(R.string.api_location_permission_tips))
-                binding!!.sbApiLocation.isChecked = false
-                return@setOnCheckedChangeListener
-            }
-        }
     }
 
     @SingleClick
@@ -191,29 +165,11 @@ class HttpServerFragment : BaseFragment<FragmentTasksActionHttpServerBinding?>()
         val enableList = mutableListOf<String>()
         val disableList = mutableListOf<String>()
 
-        val enableApiClone = binding!!.sbApiClone.isChecked
-        if (enableApiClone) enableList.add(getString(R.string.api_clone)) else disableList.add(getString(R.string.api_clone))
-
         val enableApiSmsSend = binding!!.sbApiSendSms.isChecked
         if (enableApiSmsSend) enableList.add(getString(R.string.api_sms_query)) else disableList.add(getString(R.string.api_sms_query))
 
         val enableApiSmsQuery = binding!!.sbApiQuerySms.isChecked
         if (enableApiSmsQuery) enableList.add(getString(R.string.api_sms_send)) else disableList.add(getString(R.string.api_sms_send))
-
-        val enableApiCallQuery = binding!!.sbApiQueryCall.isChecked
-        if (enableApiCallQuery) enableList.add(getString(R.string.api_call_query)) else disableList.add(getString(R.string.api_call_query))
-
-        val enableApiContactQuery = binding!!.sbApiQueryContacts.isChecked
-        if (enableApiContactQuery) enableList.add(getString(R.string.api_contact_query)) else disableList.add(getString(R.string.api_contact_query))
-
-        val enableApiContactAdd = binding!!.sbApiAddContacts.isChecked
-        if (enableApiContactAdd) enableList.add(getString(R.string.api_contact_add)) else disableList.add(getString(R.string.api_contact_add))
-
-        val enableApiWol = binding!!.sbApiWol.isChecked
-        if (enableApiWol) enableList.add(getString(R.string.api_wol)) else disableList.add(getString(R.string.api_wol))
-
-        val enableApiLocation = binding!!.sbApiLocation.isChecked
-        if (enableApiLocation) enableList.add(getString(R.string.api_location)) else disableList.add(getString(R.string.api_location))
 
         val enableApiBatteryQuery = binding!!.sbApiQueryBattery.isChecked
         if (enableApiBatteryQuery) enableList.add(getString(R.string.api_battery_query)) else disableList.add(getString(R.string.api_battery_query))
@@ -233,7 +189,7 @@ class HttpServerFragment : BaseFragment<FragmentTasksActionHttpServerBinding?>()
             "stop"
         }
 
-        return HttpServerSetting(description.toString(), action, enableApiClone, enableApiSmsSend, enableApiSmsQuery, enableApiCallQuery, enableApiContactQuery, enableApiContactAdd, enableApiWol, enableApiLocation, enableApiBatteryQuery)
+        return HttpServerSetting(description.toString(), action, enableApiSmsSend, enableApiSmsQuery, enableApiBatteryQuery)
     }
 
     //发送短信权限
@@ -288,57 +244,6 @@ class HttpServerFragment : BaseFragment<FragmentTasksActionHttpServerBinding?>()
             })
     }
 
-    //电话权限
-    private fun checkCallPermission() {
-        XXPermissions.with(this)
-            // 读取电话状态
-            .permission(PermissionLists.getReadPhoneStatePermission())
-            // 读取手机号码
-            .permission(PermissionLists.getReadPhoneNumbersPermission())
-            // 读取通话记录
-            .permission(PermissionLists.getReadCallLogPermission())
-            .request(object : OnPermissionCallback {
-                override fun onResult(grantedList: MutableList<IPermission>, deniedList: MutableList<IPermission>) {
-                    val allGranted = deniedList.isEmpty()
-                    if (!allGranted) {
-                        // 判断请求失败的权限是否被用户勾选了不再询问的选项
-                        val doNotAskAgain = XXPermissions.isDoNotAskAgainPermissions(requireActivity(), deniedList)
-                        if (doNotAskAgain) {
-                            XToastUtils.error(R.string.toast_denied_never)
-                            // 如果是被永久拒绝就跳转到应用权限系统设置页面
-                            XXPermissions.startPermissionActivity(requireContext(), deniedList)
-                        }
-                        // 处理权限请求失败的逻辑
-                        binding!!.sbApiQueryCall.isChecked = false
-                        return
-                    }
-                }
-            })
-    }
 
-    //联系人权限
-    private fun checkContactsPermission() {
-        XXPermissions.with(this)
-            .permission(PermissionLists.getReadContactsPermission())
-            .permission(PermissionLists.getWriteContactsPermission())
-            .request(object : OnPermissionCallback {
-                override fun onResult(grantedList: MutableList<IPermission>, deniedList: MutableList<IPermission>) {
-                    val allGranted = deniedList.isEmpty()
-                    if (!allGranted) {
-                        // 判断请求失败的权限是否被用户勾选了不再询问的选项
-                        val doNotAskAgain = XXPermissions.isDoNotAskAgainPermissions(requireActivity(), deniedList)
-                        if (doNotAskAgain) {
-                            XToastUtils.error(R.string.toast_denied_never)
-                            // 如果是被永久拒绝就跳转到应用权限系统设置页面
-                            XXPermissions.startPermissionActivity(requireContext(), deniedList)
-                        }
-                        // 处理权限请求失败的逻辑
-                        binding!!.sbApiQueryContacts.isChecked = false
-                        binding!!.sbApiAddContacts.isChecked = false
-                        return
-                    }
-                }
-            })
-    }
 
 }

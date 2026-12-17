@@ -1,6 +1,5 @@
 package cn.ppps.forwarder.utils
 
-import android.location.Criteria
 import cn.ppps.forwarder.R
 import com.xuexiang.xutil.resource.ResUtils.getString
 
@@ -86,18 +85,6 @@ class SettingUtils private constructor() {
         //是否不在最近任务列表中显示
         var enableExcludeFromRecents: Boolean by SharedPreference(SP_ENABLE_EXCLUDE_FROM_RECENTS, false)
 
-        //是否启用Cactus增强保活措施
-        var enableCactus: Boolean by SharedPreference(SP_ENABLE_CACTUS, false)
-
-        //是否播放静音音乐
-        var enablePlaySilenceMusic: Boolean by SharedPreference(SP_ENABLE_PLAY_SILENCE_MUSIC, false)
-
-        //是否启用1像素
-        var enableOnePixelActivity: Boolean by SharedPreference(SP_ENABLE_ONE_PIXEL_ACTIVITY, false)
-
-        //无声音乐唤醒间隔（秒，越大越省电）
-        var musicInterval: Int by SharedPreference(SP_MUSIC_INTERVAL, 10)
-
         //请求接口失败重试次数
         var requestRetryTimes: Int by SharedPreference(SP_REQUEST_RETRY_TIMES, 0)
 
@@ -131,29 +118,14 @@ class SettingUtils private constructor() {
         //自定义模板
         var smsTemplate: String by SharedPreference(SP_SMS_TEMPLATE, "")
 
-        //是否纯客户端模式
-        var enablePureClientMode: Boolean by SharedPreference(SP_PURE_CLIENT_MODE, false)
-
         //是否纯任务模式
         var enablePureTaskMode: Boolean by SharedPreference(SP_PURE_TASK_MODE, false)
 
         //是否调试模式
         var enableDebugMode: Boolean by SharedPreference(SP_DEBUG_MODE, false)
 
-        //是否启用定位功能
-        var enableLocation: Boolean by SharedPreference(SP_LOCATION, false)
-
-        //设置位置精度：高精度
-        var locationAccuracy: Int by SharedPreference(SP_LOCATION_ACCURACY, Criteria.ACCURACY_FINE)
-
-        //设置电量消耗：低电耗
-        var locationPowerRequirement: Int by SharedPreference(SP_LOCATION_POWER_REQUIREMENT, Criteria.POWER_LOW)
-
-        //设置位置更新最小时间间隔（单位：毫秒）； 默认间隔：10000毫秒，最小间隔：1000毫秒
-        var locationMinInterval: Long by SharedPreference(SP_LOCATION_MIN_INTERVAL, 10000L)
-
-        //设置位置更新最小距离（单位：米）；默认距离：0米
-        var locationMinDistance: Int by SharedPreference(SP_LOCATION_MIN_DISTANCE, 0)
+        //低电量提醒是否已推送（同一放电周期只推一次，充电后重置）
+        var lowBatteryNotified: Boolean by SharedPreference(SP_LOW_BATTERY_NOTIFIED, false)
 
         //是否跟随系统语言
         //var isFlowSystemLanguage: Boolean by SharedPreference(SP_IS_FLOW_SYSTEM_LANGUAGE, false)

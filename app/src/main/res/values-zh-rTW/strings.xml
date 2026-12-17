@@ -13,10 +13,6 @@
     <string name="insert_tag_device_name">設備名稱</string>
     <string name="insert_tag_app_version">SmsF版本</string>
     <string name="insert_tag_call_type">通話類型</string>
-    <string name="insert_tag_location">定位資訊</string>
-    <string name="insert_tag_location_longitude">定位經度</string>
-    <string name="insert_tag_location_latitude">定位緯度</string>
-    <string name="insert_tag_location_address">定位地址</string>
     <string name="insert_tag_battery_pct">電池電量</string>
     <string name="insert_tag_battery_status">電池狀態</string>
     <string name="insert_tag_battery_plugged">充電方式</string>
@@ -65,8 +61,6 @@
 
     <string name="menu_tasks">自動任務·快捷指令</string>
     <string name="menu_server">主動控制·服務端</string>
-    <string name="menu_client">主動控制·客戶端</string>
-    <string name="menu_frpc">內網穿透·Frpc</string>
     <string name="menu_apps">應用列表·複製包名</string>
     <string name="menu_logcat">日誌抓取·Logcat</string>
     <string name="menu_help">使用幫助</string>
@@ -75,10 +69,8 @@
     <string name="about_app_version">軟體版本：%s</string>
     <string name="about_app_version_tips" formatted="false">版本名稱：%s\n版本代碼：%s\n構建時間：%s\nGit提交ID：%s</string>
     <string name="about_cache_size">緩存大小：%s</string>
-    <string name="about_frpc_version">Frpc版本：%s</string>
     <string name="about_item_wechat_miniprogram" formatted="false">微信小程序</string>
     <string name="about_cache_purged">已清理緩存</string>
-    <string name="about_frpc_deleted">已刪除動態庫，重啟應用以生效！</string>
     <string name="about_copyright">© %1$s PPPSCN 版權所有。</string>
     <string name="about_item_open_source">開源倉庫</string>
     <string name="about_item_github">GitHub</string>
@@ -153,7 +145,6 @@
     <string name="confirm">確認</string>
     <string name="all">全部</string>
     <string name="select">選擇</string>
-    <string name="clone">一鍵克隆</string>
     <string name="clear_history">清空記錄</string>
     <string name="app_rule">通知轉發規則</string>
     <string name="call_rule">通話轉發規則</string>
@@ -184,7 +175,6 @@
     <string name="new_task_first">請選擇自動任務（若無，請先添加）</string>
     <string name="add_sender_first">請先去設置發送通道頁面添加</string>
     <string name="add_rule_first">請先去設置轉發規則頁面添加</string>
-    <string name="add_frpc_first">請先去設置FRPC頁面添加</string>
     <string name="add_task_first">請先去設置自動任務頁面添加</string>
     <string name="rule_title">規則別名</string>
     <string name="rule_title_tips">可選。範例：將快遞驗證碼轉發到釘釘</string>
@@ -393,11 +383,8 @@
     <string name="patch">PATCH</string>
     <string name="udp">UDP</string>
     <string name="tcp">TCP</string>
-    <string name="mqtt">MQTT</string>
     <string name="ssl">SSL</string>
     <!--CloneActivity-->
-    <string name="operating_instruction">嚴正聲明：\n該功能僅限個人新舊手機切換使用，用於非法用途後果自負！\n\n操作說明：\n1.新舊手機連接同一個WiFi網絡(禁用AP隔離)，如需穿透內網請先配置Frpc\n2.【二選一】舊手機點【推送】按鈕，將本機的配置推送到服務端\n3.【二選一】新手機點【拉取】按鈕，將拉取服務端的配置到本機\n\n注意事項：\n1.客戶端與服務端的APP版本必須一致，才能克隆!\n2.導入成功後，發送通道、轉發規則將完全被覆蓋，清空歷史記錄！\n3.主動請求、保活措施、個性設置不在克隆範圍\n4.導入成功後，務必再次進入【通用設置】開關一次你需要的功能！(或去系統設置手動授權權限)</string>
-    <string name="operating_instruction_offline">嚴正聲明：\n該功能僅限個人新舊手機切換使用，用於非法用途後果自負！\n\n注意事項：\n1.導出方與導入方的APP版本必須一致，才能一鍵克隆!\n2.新手機導入成功後，發送通道、轉發規則將完全被覆蓋，清空歷史記錄！\n3.主動請求、保活措施、個性設置不在克隆範圍\n4.導入成功後，務必再次進入【通用設置】開關一次你需要的功能！(或去系統設置手動授權權限)</string>
     <string name="push">推送</string>
     <string name="pull">拉取</string>
     <string name="stop">停止</string>
@@ -408,7 +395,6 @@
     <string name="server_ip">服務端IP：</string>
     <string name="server_port">端口：</string>
     <string name="invalid_ip">請輸入合法的IP或域名</string>
-    <string name="invalid_mqtt_message_topic">請輸入合法的輸入/輸出信息主題</string>
     <string name="invalid_port">請輸入合法的端口號</string>
     <string name="no_network">沒有網絡</string>
     <string name="appicon">應用圖標</string>
@@ -562,14 +548,10 @@
     <string name="toast_granted_part">獲取部分權限成功，但部分權限未正常授予，應用部分功能可能受限！</string>
     <string name="toast_denied_never">被永久拒絕授權，前往系統設定手動授權權限？</string>
     <string name="toast_denied">獲取必需的權限失敗，應用功能可能受限！</string>
-    <string name="play_silence_music">後台播放無聲音樂</string>
-    <string name="one_pixel_activity">1像素透明Activity</string>
     <string name="optional">可選</string>
     <string name="TelegramChatIdTips">請按照wiki中的步驟獲取</string>
     <string name="TelegramMessageThreadIdTips">可選，請按照wiki中的步驟獲取</string>
     <string name="tips_backup_path">備份文件存放路徑：</string>
-    <string name="frpc_name">配置名稱</string>
-    <string name="frpc_autorun">開機自啟</string>
 
     <string name="http_server">HttpServer</string>
     <string name="start_server">啟動服務</string>
@@ -585,7 +567,6 @@
     <string name="join_preview_program">加入SmsF預覽體驗計劃</string>
     <string name="join_preview_program_tips">檢查SmsF每周構建版更新，率先體驗新功能與Bug修復</string>
     <string name="clear_cache">清理緩存</string>
-    <string name="delete_frpc">刪除動態庫</string>
 
     <string name="sender_name_status">通道名稱/狀態</string>
 
@@ -672,7 +653,6 @@
     <string name="pushplus_token_hint">請前往對應的官網地址獲取</string>
     <string name="choose_rule">下拉選擇，關鍵字模糊匹配</string>
     <string name="choose_sender">下拉選擇，關鍵字模糊匹配</string>
-    <string name="choose_frpc">下拉選擇，關鍵字模糊匹配</string>
     <string name="choose_task">下拉選擇，關鍵字模糊匹配</string>
     <string name="choose_app">已裝APP列表</string>
     <string name="extra_app">額外消除應用通知</string>
@@ -692,9 +672,6 @@
     <string name="request_failed">請求失敗：</string>
     <string name="request_failed_tips">請求失敗：%s</string>
     <string name="no_sms_sending_permission">沒有簡訊發送權限</string>
-    <string name="frpclib_download_title">缺少 FrpcLib v%s 動態庫</string>
-    <string name="frpclib_download_content">正在下載中，請稍後……</string>
-    <string name="frpclib_version_mismatch">FrpcLib 版本不匹配</string>
     <string name="page_not_found">頁面未找到！</string>
     <string name="data_error">數據出錯！</string>
     <string name="cannot_open_with_browser">無法使用瀏覽器打開</string>
@@ -743,7 +720,6 @@
     <string name="listen_ip_invalid">監聽 IP 位址格式錯誤</string>
     <string name="listen_ip_risk_title">確認對外監聽</string>
     <string name="listen_ip_risk_message">目前未設定安全措施。監聽 0.0.0.0 會允許同一網路中的其他裝置存取 HTTP 服務，可能導致簡訊、聯絡人和設定外洩。是否繼續？</string>
-    <string name="clone_encryption_required">僅支援 RSA 或 SM4 加密模式</string>
     <string name="server_settings">服務端設置</string>
     <string name="server_settings_tips">建議啟用簽名設置、點擊“隨機”自動生成並複製到剪貼板</string>
     <string name="copy" tools:ignore="PrivateResource">複製</string>
@@ -755,36 +731,16 @@
     <string name="enable_function">啟用功能</string>
     <string name="disable_function">禁用功能</string>
     <string name="enable_function_tips">按需選擇您要啟用遠程控制的功能</string>
-    <string name="api_clone">一鍵換新機</string>
-    <string name="api_clone_tips">一鍵克隆本機的通用配置、發送通道、轉發規則到新機器</string>
     <string name="api_sms_send">遠程發簡訊</string>
     <string name="api_sms_send_tips">非免費簡訊，簡訊資費以您的手機套餐為準</string>
     <string name="api_sms_query">遠程查簡訊</string>
     <string name="api_sms_query_tips">遠程查簡訊記錄，作為簡訊轉發功能的補充</string>
-    <string name="api_call_query">遠程查通話</string>
-    <string name="api_call_query_tips">遠程查通話記錄，包括來電、去電、未接電話</string>
-    <string name="api_contact_query">遠程查話簿</string>
-    <string name="api_contact_query_tips">遠程查聯繫人列表</string>
-    <string name="api_contact_add">遠程加話簿</string>
-    <string name="api_contact_add_tips">遠程添加聯繫人</string>
     <string name="api_battery_query">遠程查電量</string>
     <string name="api_battery_query_tips">遠程查詢手機電量與電池狀態</string>
-    <string name="api_wol">遠程WOL</string>
-    <string name="api_wol_tips">遠程打開啟用LAN喚醒功能(Wake-On-LAN)的設備</string>
-    <string name="api_location">遠程找手機</string>
-    <string name="api_location_tips">遠程查詢手機定位，方便找回手機/防止老少走丟</string>
-    <string name="api_location_permission_tips">請先在【通用設置】中【啟用GPS定位功能】</string>
-    <string name="api_config_query">遠程查配置</string>
-    <string name="api_config_query_tips">遠程查詢服務端的接口開關與安全措施，客戶端連接測試與一鍵克隆需要先開啟</string>
     <string name="sign_key_required">「校驗簽名」模式下簽名密鑰不能為空</string>
     <string name="sign_key_required_tips">已自動生成並填充簽名密鑰</string>
     <string name="client_sign_key_required">請先填寫與服務端一致的簽名密鑰</string>
     <string name="safety_measures_mismatch">客戶端與服務端的安全措施不一致</string>
-    <string name="location_longitude">經度：%s</string>
-    <string name="location_latitude">緯度：%s</string>
-    <string name="location_address">地址：%s</string>
-    <string name="location_time">時間：%s</string>
-    <string name="location_provider">供應商：%s</string>
 
     <string name="sim_slot">發送卡槽</string>
     <string name="display_name">姓名</string>
@@ -840,12 +796,10 @@
     <string name="invalid_service_address">無效的服務地址！\n格式：http://127.0.0.1:5000 或 https://smsf.demo.com</string>
     <string name="click_test_button_first">請先點擊【登入服務】按鈕，獲取服務端已啟用的功能列表</string>
     <string name="disabled_on_the_server">服務端禁用此功能</string>
-    <string name="frpc_failed_to_run">Frpc運行失敗</string>
     <string name="successfully_deleted">刪除成功</string>
     <string name="sender_disabled_tips">【注意】該發送通道已經禁用，其關聯的規則即便匹配上也不會發送！</string>
     <string name="sender_contains_tips">【注意】該發送通道已經在列表中，無需重複添加！</string>
     <string name="rule_contains_tips">【注意】該轉發規則已經在列表中，無需重複添加！</string>
-    <string name="frpc_contains_tips">【注意】該Frpc已經在列表中，無需重複添加！</string>
     <string name="task_contains_tips">【注意】該自動任務已經在列表中，無需重複添加！</string>
     <string name="local_call">本地呼叫：</string>
     <string name="remote_sms">遠程發簡訊：</string>
@@ -890,18 +844,12 @@
     <string name="service_address">服務地址</string>
     <string name="service_address_hint">例如：http://127.0.0.1:5000</string>
     <string name="features_list">功能列表</string>
-    <string name="pure_client_mode">純客戶端模式</string>
-    <string name="pure_client_mode_tips">啟動APP時直接進入主動控制·客戶端</string>
-    <string name="exit_pure_client_mode">退出純客戶端模式</string>
     <string name="enabling_pure_client_mode">是否立即退出App，並手動啟動以生效純客戶端模式？</string>
     <string name="pure_task_mode">純自動任務模式</string>
     <string name="pure_task_mode_tips">啟動APP時直接進入自動任務</string>
     <string name="debug_mode">开啟調試模式</string>
     <string name="debug_mode_tips">將 Log.* 寫入檔案，以便排查問題；可匯出至下載目錄</string>
     <string name="optional_components">可選組件：</string>
-    <string name="enable_cactus">啟用 Cactus 增強保活措施（會增加耗電）</string>
-    <string name="enable_cactus_tips">雙進程前台服務/JobScheduler/WorkManager/1像素/無聲音樂</string>
-    <string name="music_interval">喚醒間隔</string>
     <string name="load_app_list">啟動時異步獲取已安裝App列表</string>
     <string name="load_app_list_tips">用於加速進入應用列表/編輯轉發規則下拉選擇/替換{{APP_NAME}}</string>
     <string name="load_app_list_toast">開啟異步獲取已安裝App列表時必選一個類型</string>
@@ -910,8 +858,6 @@
     <string name="silent_time_period">免打擾(禁用轉發)時間段</string>
     <string name="silent_time_period_tips">結束時間小於開始則跨天；相等則禁用</string>
     <string name="silent_time_period_logs">記錄日誌</string>
-    <string name="download_frpc_tips">是否立即下載，並重啟加載？</string>
-    <string name="download_frpc_tips2">下載成功，是否立即重啟加載？</string>
     <string name="appkey">AppKey</string>
     <string name="appsecret">AppSecret</string>
     <string name="sampleText">文本類型</string>
@@ -924,9 +870,7 @@
     <string name="mac_regex" tools:ignore="TypographyDashes">^((([a-fA-F0-9]{2}:){5})|(([a-fA-F0-9]{2}-){5}))[a-fA-F0-9]{2}$</string>
     <string name="broadcast_address">內網廣播地址</string>
     <string name="mac">網卡MAC</string>
-    <string name="wol_port_hint">可選，WOL一般透過端口7或端口9進行發送</string>
     <string name="wol_port_error">端口號取值範圍：1~65535</string>
-    <string name="wol_port_regex" tools:ignore="TypographyDashes">^([0-9]|[1-9]\\d|[1-9]\\d{2}|[1-9]\\d{3}|[1-5]\\d{4}|6[0-4]\\d{3}|65[0-4]\\d{2}|655[0-2]\\d|6553[0-5])$</string>
     <string name="select_directory">選擇目錄</string>
     <string name="select_file">選擇文件</string>
     <string name="web_client">Web客戶端</string>
@@ -981,20 +925,7 @@
     <string name="ipv4">IPv4</string>
     <string name="ipv6">IPv6</string>
 
-    <string name="enable_location">GPS定位服務</string>
-    <string name="enable_location_dialog">必須開啟定位服務，才能使用獲取！\n是否立即啟用？</string>
-    <string name="enable_location_tips">以便支持 查找手機、{{定位信息}}標籤 等需要GPS的功能</string>
-    <string name="accuracy">位置精度</string>
-    <string name="accuracy_fine">精確位置</string>
-    <string name="accuracy_coarse">模糊位置</string>
     <string name="no_requirement">不要求</string>
-    <string name="power_requirement">電量消耗</string>
-    <string name="power_requirement_low">低</string>
-    <string name="power_requirement_medium">中</string>
-    <string name="power_requirement_high">高</string>
-    <string name="location_update">位置更新</string>
-    <string name="min_interval">最小時間間隔</string>
-    <string name="min_distance">最小距離間隔</string>
     <string name="meter">米</string>
     <string name="uid">UID</string>
 
@@ -1026,10 +957,6 @@
     <string name="bottom_sheet_close">關  閉</string>
     <string name="task_cron">定時任務</string>
     <string name="task_cron_tips">採用 Quartz Cron 表達式</string>
-    <string name="task_to_address">到達地點</string>
-    <string name="task_to_address_tips">採用經緯度坐標（WGS-84坐標系）</string>
-    <string name="task_leave_address">離開地點</string>
-    <string name="task_leave_address_tips">經緯度採用WGS-84坐標系</string>
     <string name="task_network">網絡狀態</string>
     <string name="task_network_tips">當網絡狀態改變時觸發</string>
     <string name="task_sim">SIM卡狀態</string>
@@ -1050,8 +977,6 @@
     <string name="task_bluetooth_tips">在蓝牙状态发生改变时触发</string>
     <string name="task_sendsms">發送簡訊</string>
     <string name="task_notification">推送通知</string>
-    <string name="task_frpc">啟停Frpc</string>
-    <string name="task_frpc_tips">控制內網穿透·FRPC的啟動/停止</string>
     <string name="task_http_server">啟停HttpServer</string>
     <string name="task_http_server_tips">控制HttpServer的啟動/停止，並支持啟用/禁用功能</string>
     <string name="task_cleaner">清理日誌</string>
@@ -1071,12 +996,6 @@
     <string name="task_resend_error">必须至少选择一個「原轉發狀態」</string>
     <string name="task_task">啟停任務</string>
     <string name="task_task_tips">控制【自動任務】的啟用/禁用</string>
-    <string name="task_wol">遠端喚醒</string>
-    <string name="task_wol_tips">發送WOL魔術封包喚醒區域網路裝置</string>
-    <string name="wol_description">喚醒裝置 %s</string>
-    <string name="wol_method">喚醒方式</string>
-    <string name="wol_method_local_api">透過本地服務API(需啟用伺服端WOL功能)</string>
-    <string name="wol_method_magic_packet">直接傳送幻數據包(無需啟用伺服端)</string>
 
     <string name="second">秒</string>
     <string name="minute">分</string>
@@ -1169,23 +1088,13 @@
     <string name="distance2">米半徑建立電子圍欄</string>
     <string name="current_coordinates">當前坐標</string>
     <string name="keyword">關鍵字</string>
-    <string name="keyword_to_address_1">當前GPS地址包含</string>
-    <string name="keyword_to_address_2">則表示到達</string>
-    <string name="keyword_leave_address_1">當前GPS地址不包含</string>
-    <string name="keyword_leave_address_2">則表示離開</string>
     <string name="calc_type_distance_error">經緯度或距離都不能為空</string>
     <string name="calc_type_address_error">地址關鍵字不能為空</string>
-    <string name="to_address_distance_description" formatted="false">進入以經緯度(%s,%s)為中心, %s米為半徑的區域</string>
-    <string name="to_address_keyword_description">進入GPS地址包含[%s]關鍵字區域</string>
-    <string name="leave_address_distance_description" formatted="false">離開以經緯度(%s,%s)為中心, %s米為半徑的區域</string>
-    <string name="leave_address_keyword_description">離開GPS地址包含[%s]關鍵字區域</string>
     <string name="condition_already_exists">已添加過該類型條件</string>
     <string name="action_already_exists">已添加過該類型動作</string>
-    <string name="only_one_location_condition">進入地點 與 離開地點 類型條件互斥</string>
     <string name="only_one_msg_condition">簡訊廣播/通話廣播/APP通知 類型條件互斥</string>
     <string name="msg_condition_must_be_trigger">簡訊廣播/通話廣播/APP通知 類型條件只能作為觸發條件</string>
     <string name="current_address">當前地址：%s</string>
-    <string name="location_failed">定位失敗，請稍後重試</string>
     <string name="current_distance_from_center">, 當前距離中心%s米</string>
 
     <string name="specified_uid">指定配置</string>
@@ -1202,8 +1111,6 @@
     <string name="english">English</string>
     <string name="log_export_failed">日誌匯出失敗！</string>
     <string name="log_export_success">日誌匯出成功！儲存路徑：</string>
-    <string name="all_auto_started_frpc">所有自動啟動的Frpc</string>
-    <string name="specified_frpc">特定的Frpc</string>
     <string name="successful_execution">執行成功：%s</string>
 
     <string name="enable_accessibility_service">啟用無障礙服務</string>
@@ -1213,7 +1120,6 @@
     <string name="union_id">Union ID</string>
     <string name="chat_id">Chat ID</string>
     <string name="receive_id">訊息接收者ID</string>
-    <string name="toast_location_not_enabled">定位服務未開啟，請先前往系統設置中開啟！</string>
     <string name="toast_bluetooth_not_enabled">藍牙服務未開啟，請先前往系統設置中開啟！</string>
     <string name="task_condition_check_again">延遲執行時再次校驗</string>
     <string name="task_condition_check_again_tips">作為觸發條件時，在延遲執行動作時再次校驗是否滿足</string>

@@ -2,7 +2,6 @@ package cn.ppps.forwarder.fragment.action
 
 import android.annotation.SuppressLint
 import android.content.Intent
-import android.location.Criteria
 import android.text.TextUtils
 import android.view.LayoutInflater
 import android.view.View
@@ -119,26 +118,6 @@ class SettingsFragment : BaseFragment<FragmentTasksActionSettingsBinding?>(), Vi
         binding!!.sbEnableAppNotify.isChecked = settingVo.enableAppNotify
         binding!!.scbCancelAppNotify.isChecked = settingVo.enableCancelAppNotify
         binding!!.scbNotUserPresent.isChecked = settingVo.enableNotUserPresent
-        binding!!.sbEnableLocation.isChecked = settingVo.enableLocation
-        binding!!.rgAccuracy.check(
-            when (settingVo.locationAccuracy) {
-                Criteria.ACCURACY_FINE -> R.id.rb_accuracy_fine
-                Criteria.ACCURACY_COARSE -> R.id.rb_accuracy_coarse
-                Criteria.NO_REQUIREMENT -> R.id.rb_accuracy_no_requirement
-                else -> R.id.rb_accuracy_fine
-            }
-        )
-        binding!!.rgPowerRequirement.check(
-            when (settingVo.locationPowerRequirement) {
-                Criteria.POWER_HIGH -> R.id.rb_power_requirement_high
-                Criteria.POWER_MEDIUM -> R.id.rb_power_requirement_medium
-                Criteria.POWER_LOW -> R.id.rb_power_requirement_low
-                Criteria.NO_REQUIREMENT -> R.id.rb_power_requirement_no_requirement
-                else -> R.id.rb_power_requirement_low
-            }
-        )
-        binding!!.etMinInterval.setText((settingVo.locationMinInterval / 1000).toString())
-        binding!!.etMinDistance.setText(settingVo.locationMinDistance.toString())
         binding!!.sbEnableSmsCommand.isChecked = settingVo.enableSmsCommand
         binding!!.etSafePhone.setText(settingVo.smsCommandSafePhone)
         binding!!.sbEnableLoadAppList.isChecked = settingVo.enableLoadAppList
@@ -204,8 +183,6 @@ class SettingsFragment : BaseFragment<FragmentTasksActionSettingsBinding?>(), Vi
                     .permission(PermissionLists.getReadPhoneStatePermission())
                     // 读取手机号码
                     .permission(PermissionLists.getReadPhoneNumbersPermission())
-                    // 读取通话记录
-                    .permission(PermissionLists.getReadCallLogPermission())
                     // 读取联系人
                     .permission(PermissionLists.getReadContactsPermission())
                     .request(object : OnPermissionCallback {
@@ -250,52 +227,6 @@ class SettingsFragment : BaseFragment<FragmentTasksActionSettingsBinding?>(), Vi
                             CommonUtils.toggleNotificationListenerService(requireContext())
                         }
                     })
-            }
-        }
-
-        binding!!.sbEnableLocation.setOnCheckedChangeListener { _: CompoundButton?, isChecked: Boolean ->
-            if (isChecked) {
-                XXPermissions.with(this)
-                    .permission(PermissionLists.getAccessCoarseLocationPermission())
-                    .permission(PermissionLists.getAccessFineLocationPermission())
-                    .permission(PermissionLists.getAccessBackgroundLocationPermission())
-                    .request(object : OnPermissionCallback {
-                        override fun onResult(grantedList: MutableList<IPermission>, deniedList: MutableList<IPermission>) {
-                            val allGranted = deniedList.isEmpty()
-                            if (!allGranted) {
-                                // 判断请求失败的权限是否被用户勾选了不再询问的选项
-                                val doNotAskAgain = XXPermissions.isDoNotAskAgainPermissions(requireActivity(), deniedList)
-                                if (doNotAskAgain) {
-                                    XToastUtils.error(R.string.toast_denied_never)
-                                    // 如果是被永久拒绝就跳转到应用权限系统设置页面
-                                    XXPermissions.startPermissionActivity(requireContext(), deniedList)
-                                }
-                                // 处理权限请求失败的逻辑
-                                binding!!.sbEnableLocation.isChecked = false
-                                return
-                            }
-                        }
-                    })
-            }
-        }
-        //设置位置更新最小时间间隔（单位：毫秒）； 默认间隔：10000毫秒，最小间隔：1000毫秒
-        binding!!.etMinInterval.setOnFocusChangeListener { _, hasFocus ->
-            if (!hasFocus) {
-                val inputText = binding!!.etMinInterval.text.toString()
-                if (inputText.isEmpty() || inputText == "0") {
-                    binding!!.etMinInterval.setText("1")
-                    binding!!.etMinInterval.setSelection(binding!!.etMinInterval.text.length) // 将光标移至文本末尾
-                }
-            }
-        }
-        //设置位置更新最小距离（单位：米）；默认距离：0米
-        binding!!.etMinDistance.setOnFocusChangeListener { _, hasFocus ->
-            if (!hasFocus) {
-                val inputText = binding!!.etMinDistance.text.toString()
-                if (inputText.isEmpty()) {
-                    binding!!.etMinDistance.setText("0")
-                    binding!!.etMinDistance.setSelection(binding!!.etMinDistance.text.length) // 将光标移至文本末尾
-                }
             }
         }
 
@@ -451,24 +382,6 @@ class SettingsFragment : BaseFragment<FragmentTasksActionSettingsBinding?>(), Vi
         val enableCancelAppNotify = binding!!.scbCancelAppNotify.isChecked
         val enableNotUserPresent = binding!!.scbNotUserPresent.isChecked
 
-        val enableLocation = binding!!.sbEnableLocation.isChecked
-        if (enableLocation) enableList.add(getString(R.string.enable_location)) else disableList.add(getString(R.string.enable_location))
-        val locationAccuracy = when (binding!!.rgAccuracy.checkedRadioButtonId) {
-            R.id.rb_accuracy_fine -> Criteria.ACCURACY_FINE
-            R.id.rb_accuracy_coarse -> Criteria.ACCURACY_COARSE
-            R.id.rb_accuracy_no_requirement -> Criteria.NO_REQUIREMENT
-            else -> Criteria.ACCURACY_FINE
-        }
-        val locationPowerRequirement = when (binding!!.rgPowerRequirement.checkedRadioButtonId) {
-            R.id.rb_power_requirement_high -> Criteria.POWER_HIGH
-            R.id.rb_power_requirement_medium -> Criteria.POWER_MEDIUM
-            R.id.rb_power_requirement_low -> Criteria.POWER_LOW
-            R.id.rb_power_requirement_no_requirement -> Criteria.NO_REQUIREMENT
-            else -> Criteria.POWER_LOW
-        }
-        val locationMinInterval = (binding!!.etMinInterval.text.toString().toLongOrNull() ?: 1) * 1000
-        val locationMinDistance = binding!!.etMinDistance.text.toString().toIntOrNull() ?: 0
-
         val enableSmsCommand = binding!!.sbEnableSmsCommand.isChecked
         if (enableSmsCommand) enableList.add(getString(R.string.sms_command)) else disableList.add(getString(R.string.sms_command))
         val smsCommandSafePhone = binding!!.etSafePhone.text.toString()
@@ -492,6 +405,6 @@ class SettingsFragment : BaseFragment<FragmentTasksActionSettingsBinding?>(), Vi
             description.append(" ").append(getString(R.string.disable_function)).append(": ").append(disableList.joinToString(","))
         }
 
-        return SettingsSetting(description.toString().trim(), enableSms, enablePhone, enableCallType1, enableCallType2, enableCallType3, enableCallType4, enableCallType5, enableCallType6, enableAppNotify, enableCancelAppNotify, enableNotUserPresent, enableLocation, locationAccuracy, locationPowerRequirement, locationMinInterval, locationMinDistance, enableSmsCommand, smsCommandSafePhone, enableLoadAppList, enableLoadUserAppList, enableLoadSystemAppList, cancelExtraAppNotify, duplicateMessagesLimits)
+        return SettingsSetting(description.toString().trim(), enableSms, enablePhone, enableCallType1, enableCallType2, enableCallType3, enableCallType4, enableCallType5, enableCallType6, enableAppNotify, enableCancelAppNotify, enableNotUserPresent, enableSmsCommand, smsCommandSafePhone, enableLoadAppList, enableLoadUserAppList, enableLoadSystemAppList, cancelExtraAppNotify, duplicateMessagesLimits)
     }
 }

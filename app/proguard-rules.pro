@@ -252,8 +252,6 @@
     @com.xuexiang.xipc.annotation.* <methods>;
 }
 
-# umeng统计
--keep class com.umeng.** {*;}
 -keepclassmembers class * {
    public <init> (org.json.JSONObject);
 }
@@ -263,9 +261,6 @@
 }
 
 -keep class com.xuexiang.xui.widget.edittext.materialedittext.** { *; }
-
-# Android Keep Alive(安卓保活)，Cactus 集成双进程前台服务，JobScheduler，onePix(一像素)，WorkManager，无声音乐
--keep class com.gyf.cactus.entity.* {*;}
 
 # 排除实体类
 -keep class cn.ppps.forwarder.core.http.entity.** {*;}
@@ -283,7 +278,6 @@
 -keep class com.smailnet.emailkit.** { *;}
 -keep class cn.ppps.forwarder.utils.mail.** {*;}
 -keep class com.gitee.xuankaicat.kmnkt.** {*;}
--keep class org.eclipse.paho.client.** {*;}
 
 -keep public class com.xuexiang.xrouter.routes.**{*;}
 -keep class * implements com.xuexiang.xrouter.facade.template.ISyringe{*;}

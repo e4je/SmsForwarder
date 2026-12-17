@@ -207,7 +207,7 @@ class BluetoothFragment : BaseFragment<FragmentTasksConditionBluetoothBinding?>(
                 R.id.btn_start_discovery -> {
                     if (!SettingUtils.enableBluetooth) {
                         MaterialDialog.Builder(requireContext())
-                            .iconRes(R.drawable.auto_task_icon_location)
+                            .iconRes(R.drawable.auto_task_icon_bluetooth)
                             .title(R.string.enable_bluetooth)
                             .content(R.string.enable_bluetooth_dialog)
                             .cancelable(false)

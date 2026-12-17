@@ -33,14 +33,9 @@ object SecurityDefaults {
         }
 
         //3. 老版本默认开启的远程接口全部关闭，避免升级后仍处于全开状态
-        disableApiIfEnabled(SP_ENABLE_API_CLONE) { HttpServerUtils.enableApiClone = false }
         disableApiIfEnabled(SP_ENABLE_API_SMS_SEND) { HttpServerUtils.enableApiSmsSend = false }
         disableApiIfEnabled(SP_ENABLE_API_SMS_QUERY) { HttpServerUtils.enableApiSmsQuery = false }
-        disableApiIfEnabled(SP_ENABLE_API_CALL_QUERY) { HttpServerUtils.enableApiCallQuery = false }
-        disableApiIfEnabled(SP_ENABLE_API_CONTACT_QUERY) { HttpServerUtils.enableApiContactQuery = false }
-        disableApiIfEnabled(SP_ENABLE_API_CONTACT_ADD) { HttpServerUtils.enableApiContactAdd = false }
         disableApiIfEnabled(SP_ENABLE_API_BATTERY_QUERY) { HttpServerUtils.enableApiBatteryQuery = false }
-        disableApiIfEnabled(SP_ENABLE_API_WOL) { HttpServerUtils.enableApiWol = false }
 
         //4. 仅监听本机回环地址，避免未认证服务暴露到网络
         if (!SharedPreference.contains(SP_SERVER_LOCAL_IP_ONLY)) {

@@ -49,7 +49,6 @@ class HttpServerService : Service(), Server.ServerListener {
         super.onCreate()
 
         //纯客户端模式
-        if (SettingUtils.enablePureClientMode) return
 
         //统一守卫：界面开关、开机自启、定时任务等任何入口都必须满足，
         //措施要求的密钥缺失时直接不监听端口，避免服务在无法鉴权的状态下对外提供能力
@@ -73,7 +72,6 @@ class HttpServerService : Service(), Server.ServerListener {
         super.onDestroy()
 
         //纯客户端模式
-        if (SettingUtils.enablePureClientMode) return
 
         Log.i(TAG, "onDestroy: ")
         //未成功启动过就不要触碰 server，否则会先惰性构造再关闭

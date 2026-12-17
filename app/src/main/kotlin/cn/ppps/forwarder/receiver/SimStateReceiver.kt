@@ -26,7 +26,6 @@ class SimStateReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
 
         //纯客户端模式
-        if (SettingUtils.enablePureClientMode) return
 
         if (intent.action != "android.intent.action.SIM_STATE_CHANGED") return
 

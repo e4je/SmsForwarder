@@ -13,10 +13,6 @@
     <string name="insert_tag_device_name">Device Name</string>
     <string name="insert_tag_app_version">SmsF Version</string>
     <string name="insert_tag_call_type">Call Type</string>
-    <string name="insert_tag_location">Location</string>
-    <string name="insert_tag_location_longitude">Longitude</string>
-    <string name="insert_tag_location_latitude">Latitude</string>
-    <string name="insert_tag_location_address">Address</string>
     <string name="insert_tag_battery_pct">Battery Percentage</string>
     <string name="insert_tag_battery_status">Battery Status</string>
     <string name="insert_tag_battery_plugged">Charging Method</string>
@@ -65,8 +61,6 @@
 
     <string name="menu_tasks">Task</string>
     <string name="menu_server">Server</string>
-    <string name="menu_client">Client</string>
-    <string name="menu_frpc">Frpc</string>
     <string name="menu_apps">App List</string>
     <string name="menu_logcat">Logcat</string>
     <string name="menu_help">Help</string>
@@ -75,10 +69,8 @@
     <string name="about_app_version">AppVer: %s</string>
     <string name="about_app_version_tips" formatted="false">Version Name: %s\nVersion Code: %s\nBuild Time: %s\nGit Commit ID: %s</string>
     <string name="about_cache_size">Cache Size: %s</string>
-    <string name="about_frpc_version">FrpcVer: %s</string>
     <string name="about_item_wechat_miniprogram" formatted="false">WeChat MiniProgram</string>
     <string name="about_cache_purged">Cache cleared</string>
-    <string name="about_frpc_deleted">Frpc Deleted, App restarting</string>
     <string name="about_copyright">© %1$s PPPSCN All rights reserved.</string>
     <string name="about_item_open_source">OpenSource Repo</string>
     <string name="about_item_github">GitHub</string>
@@ -152,7 +144,6 @@
     <string name="confirm">Confirm</string>
     <string name="all">All</string>
     <string name="select">Select</string>
-    <string name="clone">Clone</string>
     <string name="clear_history">Clear History</string>
     <string name="app_rule">App rule</string>
     <string name="call_rule">Call rule</string>
@@ -183,7 +174,6 @@
     <string name="new_task_first">Please add a new task and then choose it.</string>
     <string name="add_sender_first">Please add a sender first.</string>
     <string name="add_rule_first">Please add a rule first.</string>
-    <string name="add_frpc_first">Please add a frpc first.</string>
     <string name="add_task_first">Please add a task first.</string>
     <string name="rule_title">Rule Alias</string>
     <string name="rule_title_tips">Opt., e.g. Forward codes to DingTalk</string>
@@ -392,11 +382,8 @@
     <string name="patch">PATCH</string>
     <string name="udp">UDP</string>
     <string name="tcp">TCP</string>
-    <string name="mqtt">MQTT</string>
     <string name="ssl">SSL</string>
     <!--CloneActivity-->
-    <string name="operating_instruction">Important Note:\nThis feature is intended solely for personal use in switching between old and new phones. Any consequences arising from illegal use are the user\'s responsibility!\n\nInstructions:\n1. Connect both old and new phones to the same WiFi network (disable AP isolation). If internal network penetration is needed, configure Frpc first.\n2. [Choose One] On the old phone, tap the "Push" button to send this device\'s configuration to the server.\n3. [Choose One] On the new phone, tap the "Pull" button to fetch the server\'s configuration to this device.\n\nNotes:\n1. The client and server app versions must match for successful cloning.\n2. Upon successful import, the senders and forwarding rules will be entirely replaced, clearing the historical records.\n3. Active requests, keep-alive measures, and personal settings are not included in the cloning scope.\n4. After successful import, it\'s crucial to re-enter the [General Settings] and toggle on the functions you need! (Or manually grant permissions in system settings).</string>
-    <string name="operating_instruction_offline">Important Note:\nThis feature is strictly intended for personal use in switching between old and new phones. Any consequences arising from illegal use are the user\'s responsibility!\n\nNotes:\n1. The exporting and importing apps must have identical versions for one-click cloning to work!\n2. Upon successful import on the new phone, the senders and forwarding rules will be entirely replaced, clearing the history records!\n3. Active requests, keep-alive measures, and personal settings are not included in the cloning process.\n4. After a successful import, it\'s crucial to re-enter the [General Settings] and toggle on the functions you need! (Or manually grant permissions in system settings).</string>
     <string name="push">Push</string>
     <string name="pull">Pull</string>
     <string name="stop">Stop</string>
@@ -407,7 +394,6 @@
     <string name="server_ip">Server IP: </string>
     <string name="server_port">Port: </string>
     <string name="invalid_ip">Please enter a valid IP or domain</string>
-    <string name="invalid_mqtt_message_topic">Please enter a valid message topic</string>
     <string name="invalid_port">Please enter a valid port</string>
     <string name="no_network">Not connected to a network.</string>
     <string name="appicon">App Icon</string>
@@ -561,14 +547,10 @@
     <string name="toast_granted_part">Some permissions are successfully obtained, but some permissions are not granted normally, and some functions of the APP may be limited!</string>
     <string name="toast_denied_never">Permanently denied authorization, go to system settings to manually grant permissions?</string>
     <string name="toast_denied">Failed to obtain necessary permissions, APP function may be limited!</string>
-    <string name="play_silence_music">Play Silent Music</string>
-    <string name="one_pixel_activity">One Pixel Activity</string>
     <string name="optional">Opt.</string>
     <string name="TelegramChatIdTips">Follow the steps in the wiki to obtain it</string>
     <string name="TelegramMessageThreadIdTips">Opt., Follow the steps in the wiki to obtain it</string>
     <string name="tips_backup_path">Backup path:: </string>
-    <string name="frpc_name">Config name</string>
-    <string name="frpc_autorun">Auto-start</string>
 
     <string name="http_server">HttpServer</string>
     <string name="start_server">Start Server</string>
@@ -584,7 +566,6 @@
     <string name="join_preview_program">Join Preview Program</string>
     <string name="join_preview_program_tips">Check out weekly builds of SmsF for early access to new features and bug fixes</string>
     <string name="clear_cache">Clear</string>
-    <string name="delete_frpc">Delete</string>
 
     <string name="sender_name_status">Channel Name/Status</string>
 
@@ -671,7 +652,6 @@
     <string name="pushplus_token_hint">Please go to the corresponding official website to obtain</string>
     <string name="choose_rule">Drop-down selection, keyword fuzzy match</string>
     <string name="choose_sender">Drop-down selection, keyword fuzzy match</string>
-    <string name="choose_frpc">Drop-down selection, keyword fuzzy match</string>
     <string name="choose_task">Drop-down selection, keyword fuzzy match</string>
     <string name="choose_app">Installed Apps</string>
     <string name="extra_app">Extra Apps</string>
@@ -691,9 +671,6 @@
     <string name="request_failed">Request failed: </string>
     <string name="request_failed_tips">Request failed: %s</string>
     <string name="no_sms_sending_permission">No SMS sending permission</string>
-    <string name="frpclib_download_title">Missing FrpcLib v%s</string>
-    <string name="frpclib_download_content">Downloading, please wait…</string>
-    <string name="frpclib_version_mismatch">FrpcLib version mismatch</string>
     <string name="page_not_found">Page not found!</string>
     <string name="data_error">Data error!</string>
     <string name="cannot_open_with_browser">Can\'t open with browser</string>
@@ -742,7 +719,6 @@
     <string name="listen_ip_invalid">Invalid listener IP address</string>
     <string name="listen_ip_risk_title">Confirm network listening</string>
     <string name="listen_ip_risk_message">HTTP server authentication is not configured. Listening on 0.0.0.0 allows other devices on the same network to access it and may expose SMS, contacts, and configuration. Continue?</string>
-    <string name="clone_encryption_required">requires RSA or SM4 encryption</string>
     <string name="server_settings">Server Settings</string>
     <string name="server_settings_tips">It is recommended to enable signature settings, click "Random" to generate and copy to clipboard</string>
     <string name="sign_key">Sign Key</string>
@@ -754,36 +730,16 @@
     <string name="enable_function">Enable Function</string>
     <string name="disable_function">Disable Function</string>
     <string name="enable_function_tips">Select the features you want to enable remote control as needed</string>
-    <string name="api_clone">OneKey Clone</string>
-    <string name="api_clone_tips">One-click cloning of the general config of the machine, sender, and rules to the new machine</string>
     <string name="api_sms_send">Send Sms</string>
     <string name="api_sms_send_tips">Non-free, SMS rates are subject to your mobile phone plan</string>
     <string name="api_sms_query">Query Sms</string>
     <string name="api_sms_query_tips">Remotely check SMS records as a supplement to the SMS forwarding function</string>
-    <string name="api_call_query">Query Call</string>
-    <string name="api_call_query_tips">Remotely check call records, including incoming calls, outgoing calls, and missed calls</string>
-    <string name="api_contact_query">Query Contacts</string>
-    <string name="api_contact_query_tips">Remotely check contact list</string>
-    <string name="api_contact_add">Add Contact</string>
-    <string name="api_contact_add_tips">Remotely add contact</string>
     <string name="api_battery_query">Query Battery</string>
     <string name="api_battery_query_tips">Remotely query mobile phone power and battery status</string>
-    <string name="api_wol">Remotely WOL</string>
-    <string name="api_wol_tips">Turn on your Wake-On-LAN enabled devices remotely</string>
-    <string name="api_location">Location</string>
-    <string name="api_location_tips">Remote query mobile phone location</string>
-    <string name="api_location_permission_tips">\'Enable Location Function\' in the \'Settings\' first.</string>
-    <string name="api_config_query">Query Config</string>
-    <string name="api_config_query_tips">Remotely query the API switches and safety measures of the server. Required by the connection test and OneKey Clone</string>
     <string name="sign_key_required">A sign key is required in signature verification mode</string>
     <string name="sign_key_required_tips">A sign key has been generated and filled in automatically</string>
     <string name="client_sign_key_required">Please fill in the same sign key as the server</string>
     <string name="safety_measures_mismatch">The safety measures of the client and the server must be the same</string>
-    <string name="location_longitude">Longitude：%s</string>
-    <string name="location_latitude">Latitude：%s</string>
-    <string name="location_address">Address：%s</string>
-    <string name="location_time">Time：%s</string>
-    <string name="location_provider">Provider：%s</string>
 
     <string name="sim_slot">Sim Slot</string>
     <string name="display_name">Display Name</string>
@@ -839,12 +795,10 @@
     <string name="invalid_service_address">Invalid service address\nFormat: http://127.0.0.1:5000 or https://smsf.demo.com</string>
     <string name="click_test_button_first">Click the test button first, to get the list of features enabled by the server</string>
     <string name="disabled_on_the_server">Disable this feature on the server</string>
-    <string name="frpc_failed_to_run">Frpc failed to run</string>
     <string name="successfully_deleted">Successfully deleted</string>
     <string name="sender_disabled_tips">[Note] The sender has been disabled, and its associated rules will not be sent even if they match!</string>
     <string name="sender_contains_tips">[Note] The sender is already in the list, no need to add it again!</string>
     <string name="rule_contains_tips">[Note] The rule is already in the list, no need to add it again!</string>
-    <string name="frpc_contains_tips">[Note] The frpc is already in the list, no need to add it again!</string>
     <string name="task_contains_tips">[Note] The task is already in the list, no need to add it again!</string>
     <string name="local_call">Local Call:</string>
     <string name="remote_sms">Remote SMS：</string>
@@ -889,18 +843,12 @@
     <string name="service_address">Server Url</string>
     <string name="service_address_hint">E.g: http://127.0.0.1:5000</string>
     <string name="features_list">Features List</string>
-    <string name="pure_client_mode">Directly To Client</string>
-    <string name="pure_client_mode_tips">When starting, it will directly enter the control client</string>
-    <string name="exit_pure_client_mode">Exit pure client mode</string>
     <string name="enabling_pure_client_mode">Do you want to quit the app immediately and start it manually to take effect in pure client mode?</string>
     <string name="pure_task_mode">Directly To Task</string>
     <string name="pure_task_mode_tips">When starting, it will directly enter the task center</string>
     <string name="debug_mode">Enable debug mode</string>
     <string name="debug_mode_tips">Save Log.* to file for troubleshooting; export to download directory.</string>
     <string name="optional_components">Opt.:</string>
-    <string name="enable_cactus">Enable Cactus Keep Alive</string>
-    <string name="enable_cactus_tips">Dual foreground service/JobScheduler/WorkManager/1px/silent music</string>
-    <string name="music_interval">Wakeup Interval</string>
     <string name="load_app_list">Get installed app info async at startup</string>
     <string name="load_app_list_tips">Used to speed up entering the application list/editing forwarding rules drop-down selection/replacement {{APP_NAME}}</string>
     <string name="load_app_list_toast">A type must be selected when enabling asynchronous loading of the list of installed apps</string>
@@ -909,8 +857,6 @@
     <string name="silent_time_period">Disable FW. Period</string>
     <string name="silent_time_period_tips">If the end time is less than the start time, it will span days; if it is equal, it will be disabled</string>
     <string name="silent_time_period_logs">Save Logs</string>
-    <string name="download_frpc_tips">Do you want to download and restart to load!</string>
-    <string name="download_frpc_tips2">Download successful, do you want to restart the loading now?</string>
     <string name="appkey">AppKey</string>
     <string name="appsecret">AppSecret</string>
     <string name="sampleText">Text</string>
@@ -923,9 +869,7 @@
     <string name="mac_regex" tools:ignore="TypographyDashes">^((([a-fA-F0-9]{2}:){5})|(([a-fA-F0-9]{2}-){5}))[a-fA-F0-9]{2}$</string>
     <string name="broadcast_address">Broadcast Address</string>
     <string name="mac">MAC</string>
-    <string name="wol_port_hint">WOL is generally sent over port 7 or port 9</string>
     <string name="wol_port_error">Port number value range: 1~65535</string>
-    <string name="wol_port_regex" tools:ignore="TypographyDashes">^([0-9]|[1-9]\\d|[1-9]\\d{2}|[1-9]\\d{3}|[1-5]\\d{4}|6[0-4]\\d{3}|65[0-4]\\d{2}|655[0-2]\\d|6553[0-5])$</string>
     <string name="select_directory">Select Dir</string>
     <string name="select_file">Select File</string>
     <string name="web_client">Web Client</string>
@@ -980,20 +924,7 @@
     <string name="ipv4">IPv4</string>
     <string name="ipv6">IPv6</string>
 
-    <string name="enable_location">Location Service</string>
-    <string name="enable_location_dialog">Enable location services to use this feature. Yes or No?</string>
-    <string name="enable_location_tips">Used for locating the phone, {{LOCATION}} tag.</string>
-    <string name="accuracy">Accuracy</string>
-    <string name="accuracy_fine">Fine</string>
-    <string name="accuracy_coarse">Coarse</string>
     <string name="no_requirement">No Req.</string>
-    <string name="power_requirement">Power Needs</string>
-    <string name="power_requirement_low">Low</string>
-    <string name="power_requirement_medium">Medium</string>
-    <string name="power_requirement_high">High</string>
-    <string name="location_update">Location Update</string>
-    <string name="min_interval">Min Interval</string>
-    <string name="min_distance">Min Distance</string>
     <string name="meter">m</string>
     <string name="uid">UID</string>
 
@@ -1025,10 +956,6 @@
     <string name="bottom_sheet_close">Close</string>
     <string name="task_cron">Cron</string>
     <string name="task_cron_tips">Quartz Cron Expression</string>
-    <string name="task_to_address">To Address</string>
-    <string name="task_to_address_tips">Using latitude and longitude coordinates (WGS-84).</string>
-    <string name="task_leave_address">Leave Address</string>
-    <string name="task_leave_address_tips">Using latitude and longitude coordinates (WGS-84).</string>
     <string name="task_network">Network</string>
     <string name="task_network_tips">Trigger upon network status change.</string>
     <string name="task_sim">SIM Status</string>
@@ -1049,8 +976,6 @@
     <string name="task_bluetooth_tips">Triggered upon changes in Bluetooth status</string>
     <string name="task_sendsms">Send Sms</string>
     <string name="task_notification">Notify</string>
-    <string name="task_frpc">Frpc On/Off</string>
-    <string name="task_frpc_tips">Control the start/stop of FRPC.</string>
     <string name="task_http_server">Server On/Off</string>
     <string name="task_http_server_tips">Manage HttpServer start/stop and enable/disable functions</string>
     <string name="task_cleaner">Cleaner</string>
@@ -1070,12 +995,6 @@
     <string name="task_resend_error">At least one "Original Result" must be selected</string>
     <string name="task_task">Tasks On/Off</string>
     <string name="task_task_tips">Control the enable/disable of the "Auto Task"</string>
-    <string name="task_wol">Wake on LAN</string>
-    <string name="task_wol_tips">Send a WOL magic packet to wake up LAN devices</string>
-    <string name="wol_description">Wake up device %s</string>
-    <string name="wol_method">Wake-up Method</string>
-    <string name="wol_method_local_api">Via Local Service API (Server WOL must be enabled)</string>
-    <string name="wol_method_magic_packet">Send Magic Packet directly (No server required)</string>
 
     <string name="second">Second</string>
     <string name="minute">Minute</string>
@@ -1168,23 +1087,13 @@
     <string name="distance2">m radius</string>
     <string name="current_coordinates">Current</string>
     <string name="keyword">Keyword</string>
-    <string name="keyword_to_address_1">GPS address contains</string>
-    <string name="keyword_to_address_2"> = arrived</string>
-    <string name="keyword_leave_address_1">GPS address NOT contains</string>
-    <string name="keyword_leave_address_2"> = leaved</string>
     <string name="calc_type_distance_error">Latitude and longitude or distance cannot be empty.</string>
     <string name="calc_type_address_error">Address keyword cannot be empty.</string>
-    <string name="to_address_distance_description" formatted="false">Entering area centered at (%s, %s) with a radius of %s-meter.</string>
-    <string name="to_address_keyword_description">GPS address contains %s means arrival.</string>
-    <string name="leave_address_distance_description" formatted="false">Leave area centered at (%s, %s) with a radius of %s-meter.</string>
-    <string name="leave_address_keyword_description">GPS address NOT contains %s means leaved.</string>
     <string name="condition_already_exists">This type of condition already exists.</string>
     <string name="action_already_exists">This type of action already exists.</string>
-    <string name="only_one_location_condition">"To Address" vs "Leave Address": mutually exclusive.</string>
     <string name="only_one_msg_condition">SMS/CALL/APP: mutually exclusive.</string>
     <string name="msg_condition_must_be_trigger">SMS/CALL/APP: must be used as trigger.</string>
     <string name="current_address">Current Address: %s</string>
-    <string name="location_failed">Location failed. Please try again later.</string>
     <string name="current_distance_from_center">, %s meters from the center.</string>
 
     <string name="specified_uid">Specified Uid</string>
@@ -1201,8 +1110,6 @@
     <string name="english">English</string>
     <string name="log_export_failed">Log Export Failed!</string>
     <string name="log_export_success">Log exported successfully! Path:</string>
-    <string name="all_auto_started_frpc">All auto-started Frpc</string>
-    <string name="specified_frpc">Specified Frpc</string>
     <string name="successful_execution">Execution successful: %s</string>
 
     <string name="enable_accessibility_service">Enable Accessibility Service</string>
@@ -1212,7 +1119,6 @@
     <string name="union_id">Union ID</string>
     <string name="chat_id">Chat ID</string>
     <string name="receive_id">Receive ID</string>
-    <string name="toast_location_not_enabled">Location is not enabled, Please go to system settings and activate it.</string>
     <string name="toast_bluetooth_not_enabled">Bluetooth is not enabled, Please go to system settings and activate it.</string>
     <string name="task_condition_check_again">Recheck when delaying execution.</string>
     <string name="task_condition_check_again_tips">When used as a triggering condition, recheck during delayed action execution.</string>

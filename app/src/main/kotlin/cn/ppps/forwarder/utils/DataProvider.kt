@@ -1,8 +1,6 @@
 package cn.ppps.forwarder.utils
 
 import android.annotation.SuppressLint
-import cn.ppps.forwarder.entity.CallInfo
-import cn.ppps.forwarder.entity.ContactInfo
 import cn.ppps.forwarder.entity.SmsInfo
 import com.xuexiang.xaop.annotation.MemoryCache
 import java.text.SimpleDateFormat
@@ -20,30 +18,6 @@ object DataProvider {
             val list: MutableList<SmsInfo> = ArrayList()
             for (i in 0..5) {
                 list.add(SmsInfo())
-            }
-            return list
-        }
-
-    //用于占位的空信息
-    @JvmStatic
-    @get:MemoryCache
-    val emptyCallInfo: List<CallInfo>
-        get() {
-            val list: MutableList<CallInfo> = ArrayList()
-            for (i in 0..5) {
-                list.add(CallInfo())
-            }
-            return list
-        }
-
-    //用于占位的空信息
-    @JvmStatic
-    @get:MemoryCache
-    val emptyContactInfo: List<ContactInfo>
-        get() {
-            val list: MutableList<ContactInfo> = ArrayList()
-            for (i in 0..5) {
-                list.add(ContactInfo())
             }
             return list
         }

@@ -67,9 +67,6 @@ const val SP_SILENT_PERIOD_END = "silent_period_end"
 const val SP_ENABLE_SILENT_PERIOD_LOGS = "enable_silent_period_logs"
 
 const val SP_ENABLE_EXCLUDE_FROM_RECENTS = "enable_exclude_from_recents"
-const val SP_ENABLE_PLAY_SILENCE_MUSIC = "enable_play_silence_music"
-const val SP_ENABLE_ONE_PIXEL_ACTIVITY = "enable_one_pixel_activity"
-const val SP_MUSIC_INTERVAL = "music_interval"
 
 const val SP_REQUEST_RETRY_TIMES = "request_retry_times"
 const val SP_REQUEST_DELAY_TIME = "request_delay_time"
@@ -84,26 +81,15 @@ const val SP_EXTRA_SIM2 = "extra_sim2"
 const val SP_ENABLE_SMS_TEMPLATE = "enable_sms_template"
 const val SP_SMS_TEMPLATE = "sms_template"
 
-const val SP_PURE_CLIENT_MODE = "enable_pure_client_mode"
 const val SP_PURE_TASK_MODE = "enable_pure_task_mode"
 const val SP_DEBUG_MODE = "enable_debug_mode"
 
 //const val SP_IS_FLOW_SYSTEM_LANGUAGE = "is_flow_system_language"
-const val SP_LOCATION = "enable_location"
-const val SP_LOCATION_ACCURACY = "location_accuracy"
-const val SP_LOCATION_POWER_REQUIREMENT = "location_power_requirement"
-const val SP_LOCATION_MIN_INTERVAL = "location_min_interval_time"
-const val SP_LOCATION_MIN_DISTANCE = "location_min_distance"
 
 const val SP_BLUETOOTH = "enable_bluetooth"
 const val SP_BLUETOOTH_SCAN_INTERVAL = "bluetooth_scan_interval"
 const val SP_BLUETOOTH_IGNORE_ANONYMOUS = "bluetooth_ignore_anonymous"
 
-const val SP_ENABLE_CACTUS = "enable_cactus"
-const val CACTUS_TIMER = "cactus_timer"
-const val CACTUS_LAST_TIMER = "cactus_last_timer"
-const val CACTUS_DATE = "cactus_date"
-const val CACTUS_END_DATE = "cactus_end_date"
 
 //规则相关
 const val STATUS_ON = 1
@@ -141,15 +127,6 @@ const val FRONT_NOTIFY_ID = 0x1010
 const val FRONT_CHANNEL_ID = "cn.ppps.forwarder"
 const val FRONT_CHANNEL_NAME = "SmsForwarder Foreground Service"
 
-//Frp内网穿透
-const val FRPC_LIB_DOWNLOAD_URL = "https://xupdate.ppps.cn/uploads/%s/%s/libgojni.so"
-const val FRPC_LIB_VERSION = "0.57.0"
-const val EVENT_FRPC_UPDATE_CONFIG = "EVENT_FRPC_UPDATE_CONFIG"
-const val EVENT_FRPC_DELETE_CONFIG = "EVENT_FRPC_DELETE_CONFIG"
-const val EVENT_FRPC_RUNNING_ERROR = "EVENT_FRPC_RUNNING_ERROR"
-const val EVENT_FRPC_RUNNING_SUCCESS = "EVENT_FRPC_RUNNING_SUCCESS"
-const val INTENT_FRPC_EDIT_FILE = "INTENT_FRPC_EDIT_FILE"
-const val INTENT_FRPC_APPLY_FILE = "INTENT_FRPC_APPLY_FILE"
 
 //声音警报
 const val EVENT_ALARM_ACTION = "EVENT_ALARM_ACTION"
@@ -211,23 +188,10 @@ const val SP_SERVER_SM4_KEY = "server_sm4_key"
 const val SP_SERVER_PUBLIC_KEY = "server_public_key"
 const val SP_SERVER_PRIVATE_KEY = "server_private_key"
 const val SP_SERVER_WEB_PATH = "server_web_path"
-const val SP_ENABLE_API_CLONE = "enable_api_clone"
 const val SP_ENABLE_API_SMS_SEND = "enable_api_sms_send"
 const val SP_ENABLE_API_SMS_QUERY = "enable_api_sms_query"
-const val SP_ENABLE_API_CALL_QUERY = "enable_api_call_query"
-const val SP_ENABLE_API_CONTACT_QUERY = "enable_api_contact_query"
-const val SP_ENABLE_API_CONTACT_ADD = "enable_api_contact_add"
 const val SP_ENABLE_API_BATTERY_QUERY = "enable_api_battery_query"
-const val SP_ENABLE_API_WOL = "enable_api_wol"
-const val SP_ENABLE_API_LOCATION = "enable_api_location"
-const val SP_ENABLE_API_CONFIG_QUERY = "enable_api_config_query"
-const val SP_API_LOCATION_CACHE = "api_location_cache"
-const val SP_WOL_HISTORY = "wol_history"
 const val SP_SERVER_ADDRESS = "server_address"
-const val SP_SERVER_HISTORY = "server_history"
-const val SP_SERVER_CONFIG = "server_config"
-const val SP_CLIENT_SAFETY_MEASURES = "client_safety_measures"
-const val SP_CLIENT_SIGN_KEY = "client_sign_key"
 
 
 //自动任务
@@ -244,10 +208,8 @@ const val KEY_BACK_CODE_ACTION = 2000
 const val KEY_BACK_DATA_ACTION = "back_data_action"
 const val KEY_BACK_DESCRIPTION_ACTION = "back_description_action"
 
-//注意：TASK_CONDITION_XXX 枚举值 等于 TASK_CONDITION_FRAGMENT_LIST 索引加上 KEY_BACK_CODE_CONDITION，不可改变
+//注意：TASK_CONDITION_XXX 枚举值保持历史编码不变（1001/1002 原定位条件已移除），与 TASK_CONDITION_CODE_LIST 显式映射对应
 const val TASK_CONDITION_CRON = 1000
-const val TASK_CONDITION_TO_ADDRESS = 1001
-const val TASK_CONDITION_LEAVE_ADDRESS = 1002
 const val TASK_CONDITION_NETWORK = 1003
 const val TASK_CONDITION_SIM = 1004
 const val TASK_CONDITION_BATTERY = 1005
@@ -258,20 +220,19 @@ const val TASK_CONDITION_CALL = 1009
 const val TASK_CONDITION_APP = 1010
 const val TASK_CONDITION_BLUETOOTH = 1011
 
-//注意：TASK_ACTION_XXX 枚举值 等于 TASK_ACTION_FRAGMENT_LIST 索引加上 KEY_BACK_CODE_ACTION，不可改变
+//注意：TASK_ACTION_XXX 枚举值保持历史编码不变（2004 原Frpc、2011 原WOL 已移除），与 TASK_ACTION_CODE_LIST 显式映射对应
 const val TASK_ACTION_SENDSMS = 2000
 const val TASK_ACTION_NOTIFICATION = 2001
 const val TASK_ACTION_CLEANER = 2002
 const val TASK_ACTION_SETTINGS = 2003
-const val TASK_ACTION_FRPC = 2004
 const val TASK_ACTION_HTTPSERVER = 2005
 const val TASK_ACTION_RULE = 2006
 const val TASK_ACTION_SENDER = 2007
 const val TASK_ACTION_ALARM = 2008
 const val TASK_ACTION_RESEND = 2009
 const val TASK_ACTION_TASK = 2010
-const val TASK_ACTION_WOL = 2011
 
+const val SP_LOW_BATTERY_NOTIFIED = "low_battery_notified"
 const val SP_BATTERY_INFO = "battery_info"
 const val SP_BATTERY_STATUS = "battery_status"
 const val SP_BATTERY_LEVEL = "battery_level"
@@ -288,8 +249,6 @@ const val SP_IPV4 = "ipv4"
 const val SP_IPV6 = "ipv6"
 const val SP_IP_LIST = "ip_list"
 const val SP_SIM_STATE = "sim_state"
-const val SP_LOCATION_INFO_OLD = "location_info_old"
-const val SP_LOCATION_INFO_NEW = "location_info_new"
 const val SP_LOCK_SCREEN_ACTION = "lock_screen_action"
 const val SP_CONNECTED_DEVICE = "connected_device"
 const val SP_DISCOVERED_DEVICES = "discovered_devices"
@@ -315,10 +274,6 @@ val TAG_LIST = arrayOf(
     mapOf("zh_CN" to "{{通知标题}}", "zh_TW" to "{{通知標題}}", "en" to "{{TITLE}}"),
     mapOf("zh_CN" to "{{通知Scheme}}", "zh_TW" to "{{通知Scheme}}", "en" to "{{SCHEME}}"),
     mapOf("zh_CN" to "{{通话类型}}", "zh_TW" to "{{通話類型}}", "en" to "{{CALL_TYPE}}"),
-    mapOf("zh_CN" to "{{定位信息}}", "zh_TW" to "{{定位信息}}", "en" to "{{LOCATION}}"),
-    mapOf("zh_CN" to "{{定位信息_经度}}", "zh_TW" to "{{定位信息_經度}}", "en" to "{{LOCATION_LONGITUDE}}"),
-    mapOf("zh_CN" to "{{定位信息_纬度}}", "zh_TW" to "{{定位信息_緯度}}", "en" to "{{LOCATION_LATITUDE}}"),
-    mapOf("zh_CN" to "{{定位信息_地址}}", "zh_TW" to "{{定位信息_地址}}", "en" to "{{LOCATION_ADDRESS}}"),
     mapOf("zh_CN" to "{{电池电量}}", "zh_TW" to "{{電池電量}}", "en" to "{{BATTERY_PCT}}"),
     mapOf("zh_CN" to "{{电池状态}}", "zh_TW" to "{{電池狀態}}", "en" to "{{BATTERY_STATUS}}"),
     mapOf("zh_CN" to "{{充电方式}}", "zh_TW" to "{{充電方式}}", "en" to "{{BATTERY_PLUGGED}}"),

@@ -3,7 +3,6 @@ package cn.ppps.forwarder.utils.task
 import android.bluetooth.BluetoothAdapter
 import android.os.BatteryManager
 import cn.ppps.forwarder.R
-import cn.ppps.forwarder.entity.LocationInfo
 import cn.ppps.forwarder.utils.SP_BATTERY_HEALTH
 import cn.ppps.forwarder.utils.SP_BATTERY_INFO
 import cn.ppps.forwarder.utils.SP_BATTERY_LEVEL
@@ -19,8 +18,6 @@ import cn.ppps.forwarder.utils.SP_DISCOVERED_DEVICES
 import cn.ppps.forwarder.utils.SP_IPV4
 import cn.ppps.forwarder.utils.SP_IPV6
 import cn.ppps.forwarder.utils.SP_IP_LIST
-import cn.ppps.forwarder.utils.SP_LOCATION_INFO_NEW
-import cn.ppps.forwarder.utils.SP_LOCATION_INFO_OLD
 import cn.ppps.forwarder.utils.SP_LOCK_SCREEN_ACTION
 import cn.ppps.forwarder.utils.SP_NETWORK_STATE
 import cn.ppps.forwarder.utils.SP_SIM_STATE
@@ -28,7 +25,6 @@ import cn.ppps.forwarder.utils.SP_WIFI_SSID
 import cn.ppps.forwarder.utils.SharedPreference
 import cn.ppps.forwarder.utils.TASK_ACTION_ALARM
 import cn.ppps.forwarder.utils.TASK_ACTION_CLEANER
-import cn.ppps.forwarder.utils.TASK_ACTION_FRPC
 import cn.ppps.forwarder.utils.TASK_ACTION_HTTPSERVER
 import cn.ppps.forwarder.utils.TASK_ACTION_NOTIFICATION
 import cn.ppps.forwarder.utils.TASK_ACTION_RESEND
@@ -43,12 +39,10 @@ import cn.ppps.forwarder.utils.TASK_CONDITION_BLUETOOTH
 import cn.ppps.forwarder.utils.TASK_CONDITION_CALL
 import cn.ppps.forwarder.utils.TASK_CONDITION_CHARGE
 import cn.ppps.forwarder.utils.TASK_CONDITION_CRON
-import cn.ppps.forwarder.utils.TASK_CONDITION_LEAVE_ADDRESS
 import cn.ppps.forwarder.utils.TASK_CONDITION_LOCK_SCREEN
 import cn.ppps.forwarder.utils.TASK_CONDITION_NETWORK
 import cn.ppps.forwarder.utils.TASK_CONDITION_SIM
 import cn.ppps.forwarder.utils.TASK_CONDITION_SMS
-import cn.ppps.forwarder.utils.TASK_CONDITION_TO_ADDRESS
 
 /**
  * 自动任务工具类 —— 用于存储自动任务相关的配置
@@ -61,8 +55,6 @@ class TaskUtils private constructor() {
         fun getTypeImageId(type: Int): Int {
             return when (type) {
                 TASK_CONDITION_CRON -> R.drawable.auto_task_icon_custom_time
-                TASK_CONDITION_TO_ADDRESS -> R.drawable.auto_task_icon_to_address
-                TASK_CONDITION_LEAVE_ADDRESS -> R.drawable.auto_task_icon_leave_address
                 TASK_CONDITION_NETWORK -> R.drawable.auto_task_icon_network
                 TASK_CONDITION_SIM -> R.drawable.auto_task_icon_sim
                 TASK_CONDITION_BATTERY -> R.drawable.auto_task_icon_battery
@@ -76,7 +68,6 @@ class TaskUtils private constructor() {
                 TASK_ACTION_NOTIFICATION -> R.drawable.auto_task_icon_notification
                 TASK_ACTION_CLEANER -> R.drawable.auto_task_icon_cleaner
                 TASK_ACTION_SETTINGS -> R.drawable.auto_task_icon_settings
-                TASK_ACTION_FRPC -> R.drawable.auto_task_icon_frpc
                 TASK_ACTION_HTTPSERVER -> R.drawable.auto_task_icon_http_server
                 TASK_ACTION_RULE -> R.drawable.auto_task_icon_rule
                 TASK_ACTION_SENDER -> R.drawable.auto_task_icon_sender
@@ -91,8 +82,6 @@ class TaskUtils private constructor() {
         fun getTypeGreyImageId(type: Int): Int {
             return when (type) {
                 TASK_CONDITION_CRON -> R.drawable.auto_task_icon_custom_time_grey
-                TASK_CONDITION_TO_ADDRESS -> R.drawable.auto_task_icon_to_address_grey
-                TASK_CONDITION_LEAVE_ADDRESS -> R.drawable.auto_task_icon_leave_address_grey
                 TASK_CONDITION_NETWORK -> R.drawable.auto_task_icon_network_grey
                 TASK_CONDITION_SIM -> R.drawable.auto_task_icon_sim_grey
                 TASK_CONDITION_BATTERY -> R.drawable.auto_task_icon_battery_grey
@@ -106,7 +95,6 @@ class TaskUtils private constructor() {
                 TASK_ACTION_NOTIFICATION -> R.drawable.auto_task_icon_notification_grey
                 TASK_ACTION_CLEANER -> R.drawable.auto_task_icon_cleaner_grey
                 TASK_ACTION_SETTINGS -> R.drawable.auto_task_icon_settings_grey
-                TASK_ACTION_FRPC -> R.drawable.auto_task_icon_frpc_grey
                 TASK_ACTION_HTTPSERVER -> R.drawable.auto_task_icon_http_server_grey
                 TASK_ACTION_RULE -> R.drawable.auto_task_icon_rule_grey
                 TASK_ACTION_SENDER -> R.drawable.auto_task_icon_sender_grey
@@ -161,12 +149,6 @@ class TaskUtils private constructor() {
 
         //SIM卡状态：0-未知状态，1-卡被移除，5-卡已准备就绪
         var simState: Int by SharedPreference(SP_SIM_STATE, 0)
-
-        //上次定位信息
-        var locationInfoOld: LocationInfo by SharedPreference(SP_LOCATION_INFO_OLD, LocationInfo())
-
-        //当前定位信息
-        var locationInfoNew: LocationInfo by SharedPreference(SP_LOCATION_INFO_NEW, LocationInfo())
 
         //上次锁屏广播
         var lockScreenAction: String by SharedPreference(SP_LOCK_SCREEN_ACTION, "")

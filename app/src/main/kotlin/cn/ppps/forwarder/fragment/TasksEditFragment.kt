@@ -22,7 +22,6 @@ import cn.ppps.forwarder.database.entity.Task
 import cn.ppps.forwarder.databinding.FragmentTasksEditBinding
 import cn.ppps.forwarder.entity.TaskSetting
 import cn.ppps.forwarder.entity.condition.CronSetting
-import cn.ppps.forwarder.service.LocationService
 import cn.ppps.forwarder.utils.*
 import cn.ppps.forwarder.utils.task.CronJobScheduler
 import com.xuexiang.xaop.annotation.SingleClick
@@ -85,20 +84,6 @@ class TasksEditFragment : BaseFragment<FragmentTasksEditBinding?>(), View.OnClic
             "",
             CoreAnim.slide,
             R.drawable.auto_task_icon_custom_time,
-        ),
-        PageInfo(
-            getString(R.string.task_to_address),
-            "cn.ppps.forwarder.fragment.condition.ToAddressFragment",
-            "",
-            CoreAnim.slide,
-            R.drawable.auto_task_icon_to_address,
-        ),
-        PageInfo(
-            getString(R.string.task_leave_address),
-            "cn.ppps.forwarder.fragment.condition.LeaveAddressFragment",
-            "",
-            CoreAnim.slide,
-            R.drawable.auto_task_icon_leave_address,
         ),
         PageInfo(
             getString(R.string.task_network),
@@ -165,6 +150,13 @@ class TasksEditFragment : BaseFragment<FragmentTasksEditBinding?>(), View.OnClic
         ),
     )
 
+    //与 TASK_CONDITION_FRAGMENT_LIST 一一对应的历史编码（1001/1002 定位条件已移除，编码不复用）
+    private val TASK_CONDITION_CODE_LIST = listOf(
+        TASK_CONDITION_CRON, TASK_CONDITION_NETWORK, TASK_CONDITION_SIM, TASK_CONDITION_BATTERY,
+        TASK_CONDITION_CHARGE, TASK_CONDITION_LOCK_SCREEN, TASK_CONDITION_SMS, TASK_CONDITION_CALL,
+        TASK_CONDITION_APP, TASK_CONDITION_BLUETOOTH,
+    )
+
     private var TASK_ACTION_FRAGMENT_LIST = listOf(
         PageInfo(
             getString(R.string.task_sendsms),
@@ -193,13 +185,6 @@ class TasksEditFragment : BaseFragment<FragmentTasksEditBinding?>(), View.OnClic
             "",
             CoreAnim.slide,
             R.drawable.auto_task_icon_settings
-        ),
-        PageInfo(
-            getString(R.string.task_frpc),
-            "cn.ppps.forwarder.fragment.action.FrpcFragment",
-            "",
-            CoreAnim.slide,
-            R.drawable.auto_task_icon_frpc
         ),
         PageInfo(
             getString(R.string.task_http_server),
@@ -243,13 +228,13 @@ class TasksEditFragment : BaseFragment<FragmentTasksEditBinding?>(), View.OnClic
             CoreAnim.slide,
             R.drawable.auto_task_icon_task
         ),
-        PageInfo(
-            getString(R.string.task_wol),
-            "cn.ppps.forwarder.fragment.action.WolFragment",
-            "",
-            CoreAnim.slide,
-            R.drawable.auto_task_icon_wol
-        ),
+    )
+
+    //与 TASK_ACTION_FRAGMENT_LIST 一一对应的历史编码（2004 Frpc、2011 WOL 已移除，编码不复用）
+    private val TASK_ACTION_CODE_LIST = listOf(
+        TASK_ACTION_SENDSMS, TASK_ACTION_NOTIFICATION, TASK_ACTION_CLEANER, TASK_ACTION_SETTINGS,
+        TASK_ACTION_HTTPSERVER, TASK_ACTION_RULE, TASK_ACTION_SENDER, TASK_ACTION_ALARM,
+        TASK_ACTION_RESEND, TASK_ACTION_TASK,
     )
 
     override fun initArgs() {
@@ -545,7 +530,7 @@ class TasksEditFragment : BaseFragment<FragmentTasksEditBinding?>(), View.OnClic
             Log.d(TAG, "onItemClick: $widgetInfo")
             //判断点击的是条件还是动作
             if (widgetInfo.classPath.contains(".condition.")) {
-                val typeCondition = pos + KEY_BACK_CODE_CONDITION
+                val typeCondition = TASK_CONDITION_CODE_LIST.getOrNull(pos) ?: return
                 //短信广播、通话广播、APP通知 类型条件必须作为触发提交
                 if ((typeCondition == TASK_CONDITION_SMS || typeCondition == TASK_CONDITION_CALL || typeCondition == TASK_CONDITION_APP) && actionsList.isNotEmpty()) {
                     XToastUtils.error(getString(R.string.msg_condition_must_be_trigger))
@@ -553,32 +538,8 @@ class TasksEditFragment : BaseFragment<FragmentTasksEditBinding?>(), View.OnClic
                 }
                 //判断是否已经添加过该类型条件
                 for (item in conditionsList) {
-                    //注意：TASK_CONDITION_XXX 枚举值 等于 TASK_CONDITION_FRAGMENT_LIST 索引加上 KEY_BACK_CODE_CONDITION，不可改变
                     if (item.type == typeCondition) {
                         XToastUtils.error(getString(R.string.condition_already_exists))
-                        return
-                    }
-
-                    //必须开启定位服务，才能使用进入地点 或 离开地点 类型条件
-                    if ((typeCondition == TASK_CONDITION_TO_ADDRESS || typeCondition == TASK_CONDITION_LEAVE_ADDRESS) && !App.LocationClient.isStarted()) {
-                        MaterialDialog.Builder(requireContext())
-                            .iconRes(R.drawable.auto_task_icon_location)
-                            .title(R.string.enable_location)
-                            .content(R.string.enable_location_dialog)
-                            .cancelable(false)
-                            .positiveText(R.string.lab_yes)
-                            .negativeText(R.string.lab_no).onPositive { _: MaterialDialog?, _: DialogAction? ->
-                                SettingUtils.enableLocation = true
-                                val serviceIntent = Intent(requireContext(), LocationService::class.java)
-                                serviceIntent.action = ACTION_START
-                                requireContext().startService(serviceIntent)
-                            }.show()
-                        return
-                    }
-
-                    //进入地点 或 离开地点 类型条件互斥
-                    if ((typeCondition == TASK_CONDITION_TO_ADDRESS || typeCondition == TASK_CONDITION_LEAVE_ADDRESS) && (item.type == TASK_CONDITION_TO_ADDRESS || item.type == TASK_CONDITION_LEAVE_ADDRESS)) {
-                        XToastUtils.error(getString(R.string.only_one_location_condition))
                         return
                     }
 
@@ -589,10 +550,9 @@ class TasksEditFragment : BaseFragment<FragmentTasksEditBinding?>(), View.OnClic
                     }
                 }
             } else {
-                val typeAction = pos + KEY_BACK_CODE_ACTION
+                val typeAction = TASK_ACTION_CODE_LIST.getOrNull(pos) ?: return
                 //判断是否已经添加过该类型动作
                 for (item in actionsList) {
-                    //注意：TASK_ACTION_XXX 枚举值 等于 TASK_ACTION_FRAGMENT_LIST 索引加上 KEY_BACK_CODE_ACTION，不可改变
                     if (item.type == typeAction) {
                         XToastUtils.error(getString(R.string.action_already_exists))
                         return
@@ -622,9 +582,8 @@ class TasksEditFragment : BaseFragment<FragmentTasksEditBinding?>(), View.OnClic
             var setting: String? = null
             if (resultCode in KEY_BACK_CODE_CONDITION..KEY_BACK_CODE_CONDITION + 999) {
                 setting = extras.getString(KEY_BACK_DATA_CONDITION) ?: return
-                //注意：TASK_CONDITION_XXX 枚举值 等于 TASK_CONDITION_FRAGMENT_LIST 索引加上 KEY_BACK_CODE_CONDITION，不可改变
-                val widgetInfoIndex = resultCode - KEY_BACK_CODE_CONDITION
-                if (widgetInfoIndex >= TASK_CONDITION_FRAGMENT_LIST.size) return
+                val widgetInfoIndex = TASK_CONDITION_CODE_LIST.indexOf(resultCode)
+                if (widgetInfoIndex < 0) return
                 val widgetInfo = TASK_CONDITION_FRAGMENT_LIST[widgetInfoIndex]
                 description = extras.getString(KEY_BACK_DESCRIPTION_CONDITION) ?: widgetInfo.name.toString()
                 val taskSetting = TaskSetting(resultCode, widgetInfo.name, description, setting, requestCode)
@@ -641,9 +600,8 @@ class TasksEditFragment : BaseFragment<FragmentTasksEditBinding?>(), View.OnClic
                 binding!!.layoutAddCondition.visibility = if (conditionsList.size >= MAX_SETTING_NUM) View.GONE else View.VISIBLE
             } else if (resultCode in KEY_BACK_CODE_ACTION..KEY_BACK_CODE_ACTION + 999) {
                 setting = extras.getString(KEY_BACK_DATA_ACTION) ?: return
-                //注意：TASK_ACTION_XXX 枚举值 等于 TASK_ACTION_FRAGMENT_LIST 索引加上 KEY_BACK_CODE_ACTION，不可改变
-                val widgetInfoIndex = resultCode - KEY_BACK_CODE_ACTION
-                if (widgetInfoIndex >= TASK_ACTION_FRAGMENT_LIST.size) return
+                val widgetInfoIndex = TASK_ACTION_CODE_LIST.indexOf(resultCode)
+                if (widgetInfoIndex < 0) return
                 val widgetInfo = TASK_ACTION_FRAGMENT_LIST[widgetInfoIndex]
                 description = extras.getString(KEY_BACK_DESCRIPTION_ACTION) ?: widgetInfo.name.toString()
                 val taskSetting = TaskSetting(resultCode, widgetInfo.name, description, setting, requestCode)
@@ -685,10 +643,10 @@ class TasksEditFragment : BaseFragment<FragmentTasksEditBinding?>(), View.OnClic
         val condition = conditionsList[position]
         Log.d(TAG, "editCondition: $position, $condition")
 
-        val widgetInfoIndex = condition.type - KEY_BACK_CODE_CONDITION
-        //判断是否存在
-        if (widgetInfoIndex < 0 || widgetInfoIndex >= TASK_CONDITION_FRAGMENT_LIST.size) return
-        val widgetInfo = TASK_CONDITION_FRAGMENT_LIST[condition.type - KEY_BACK_CODE_CONDITION]
+        val widgetInfoIndex = TASK_CONDITION_CODE_LIST.indexOf(condition.type)
+        //判断是否存在（已移除的历史条件类型不可编辑）
+        if (widgetInfoIndex < 0) return
+        val widgetInfo = TASK_CONDITION_FRAGMENT_LIST[widgetInfoIndex]
         @Suppress("UNCHECKED_CAST")
         PageOption.to(Class.forName(widgetInfo.classPath) as Class<XPageFragment>) //跳转的fragment
             .setRequestCode(position + 1) //requestCode: 0 新增 、>0 编辑（conditionsList 的索引加1）
@@ -710,10 +668,10 @@ class TasksEditFragment : BaseFragment<FragmentTasksEditBinding?>(), View.OnClic
         val action = actionsList[position]
         Log.d(TAG, "editAction: $position, $action")
 
-        val widgetInfoIndex = action.type - KEY_BACK_CODE_ACTION
-        //判断是否存在
-        if (widgetInfoIndex < 0 || widgetInfoIndex >= TASK_ACTION_FRAGMENT_LIST.size) return
-        val widgetInfo = TASK_ACTION_FRAGMENT_LIST[action.type - KEY_BACK_CODE_ACTION]
+        val widgetInfoIndex = TASK_ACTION_CODE_LIST.indexOf(action.type)
+        //判断是否存在（已移除的历史动作类型不可编辑）
+        if (widgetInfoIndex < 0) return
+        val widgetInfo = TASK_ACTION_FRAGMENT_LIST[widgetInfoIndex]
         @Suppress("UNCHECKED_CAST")
         PageOption.to(Class.forName(widgetInfo.classPath) as Class<XPageFragment>) //跳转的fragment
             .setRequestCode(position + 1) //requestCode: 0 新增 、>0 编辑（actionsList 的索引加1）
