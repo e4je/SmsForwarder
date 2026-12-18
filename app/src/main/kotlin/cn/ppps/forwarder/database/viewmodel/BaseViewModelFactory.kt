@@ -35,8 +35,6 @@ class BaseViewModelFactory(private val context: Context?) : ViewModelProvider.Fa
                 @Suppress("UNCHECKED_CAST")
                 return SenderViewModel(senderDao) as T
             }
-
-        }
         }
 
         throw IllegalArgumentException("Unknown ViewModel class")
