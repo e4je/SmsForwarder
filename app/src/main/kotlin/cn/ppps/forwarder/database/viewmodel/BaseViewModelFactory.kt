@@ -36,11 +36,7 @@ class BaseViewModelFactory(private val context: Context?) : ViewModelProvider.Fa
                 return SenderViewModel(senderDao) as T
             }
 
-            modelClass.isAssignableFrom(TaskViewModel::class.java) -> {
-                val taskDao = AppDatabase.getInstance(context).taskDao()
-                @Suppress("UNCHECKED_CAST")
-                return TaskViewModel(taskDao) as T
-            }
+        }
         }
 
         throw IllegalArgumentException("Unknown ViewModel class")

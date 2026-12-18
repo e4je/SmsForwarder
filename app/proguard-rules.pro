@@ -299,13 +299,6 @@
 -dontwarn org.joda.convert.**
 -dontwarn org.slf4j.impl.**
 
-# MultiLanguages
--keep class com.hjq.language.** {*;}
-
-# crontab解析
--keep class gatewayapps.crondroid.** { *; }
--keep class net.redhogs.cronparser.** { *; }
-
 # 忽略所有 R8 stack map warnings
 -ignorewarnings
 -dontwarn **

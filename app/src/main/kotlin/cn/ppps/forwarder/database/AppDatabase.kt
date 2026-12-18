@@ -11,22 +11,20 @@ import cn.ppps.forwarder.database.dao.LogsDao
 import cn.ppps.forwarder.database.dao.MsgDao
 import cn.ppps.forwarder.database.dao.RuleDao
 import cn.ppps.forwarder.database.dao.SenderDao
-import cn.ppps.forwarder.database.dao.TaskDao
 import cn.ppps.forwarder.database.entity.Logs
 import cn.ppps.forwarder.database.entity.LogsDetail
 import cn.ppps.forwarder.database.entity.Msg
 import cn.ppps.forwarder.database.entity.Rule
 import cn.ppps.forwarder.database.entity.Sender
-import cn.ppps.forwarder.database.entity.Task
 import cn.ppps.forwarder.database.ext.ConvertersDate
 import cn.ppps.forwarder.utils.DATABASE_NAME
 import cn.ppps.forwarder.utils.SettingUtils
 import cn.ppps.forwarder.utils.TAG_LIST
 
 @Database(
-    entities = [Msg::class, Logs::class, Rule::class, Sender::class, Task::class],
+    entities = [Msg::class, Logs::class, Rule::class, Sender::class],
     views = [LogsDetail::class],
-    version = 22,
+    version = 23,
     exportSchema = false
 )
 @TypeConverters(ConvertersDate::class)
@@ -36,7 +34,6 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun logsDao(): LogsDao
     abstract fun ruleDao(): RuleDao
     abstract fun senderDao(): SenderDao
-    abstract fun taskDao(): TaskDao
 
     companion object {
         @Volatile
@@ -74,6 +71,7 @@ abstract class AppDatabase : RoomDatabase() {
                     MIGRATION_19_20,
                     MIGRATION_20_21,
                     MIGRATION_21_22,
+                    MIGRATION_22_23,
                 )
 
             /*if (BuildConfig.DEBUG) {
@@ -378,6 +376,13 @@ CREATE TABLE "Task" (
         private val MIGRATION_21_22 = object : Migration(21, 22) {
             override fun migrate(database: SupportSQLiteDatabase) {
                 database.execSQL("DROP TABLE IF EXISTS \"Frpc\"")
+            }
+        }
+
+        //精简版移除自动任务，删除其配置表
+        private val MIGRATION_22_23 = object : Migration(22, 23) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL("DROP TABLE IF EXISTS \"Task\"")
             }
         }
 

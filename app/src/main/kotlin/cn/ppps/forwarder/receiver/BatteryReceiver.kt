@@ -4,25 +4,17 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.os.BatteryManager
-import androidx.work.ExistingWorkPolicy
-import androidx.work.OneTimeWorkRequestBuilder
-import androidx.work.WorkManager
-import androidx.work.workDataOf
 import cn.ppps.forwarder.core.Core
 import cn.ppps.forwarder.entity.MsgInfo
 import cn.ppps.forwarder.entity.setting.ServerchanSetting
 import cn.ppps.forwarder.utils.BatteryUtils
+import cn.ppps.forwarder.utils.DeviceStateUtils
 import cn.ppps.forwarder.utils.Log
 import cn.ppps.forwarder.utils.SettingUtils
 import cn.ppps.forwarder.utils.TYPE_SERVERCHAN
 import cn.ppps.forwarder.utils.sender.ServerchanUtils
 import com.google.gson.Gson
 import java.util.Date
-import cn.ppps.forwarder.utils.TASK_CONDITION_BATTERY
-import cn.ppps.forwarder.utils.TASK_CONDITION_CHARGE
-import cn.ppps.forwarder.utils.TaskWorker
-import cn.ppps.forwarder.utils.task.TaskUtils
-import cn.ppps.forwarder.workers.BatteryWorker
 
 @Suppress("PrivatePropertyName")
 class BatteryReceiver : BroadcastReceiver() {
@@ -33,50 +25,31 @@ class BatteryReceiver : BroadcastReceiver() {
 
         if (context == null || intent?.action != Intent.ACTION_BATTERY_CHANGED) return
 
-        val batteryInfo = BatteryUtils.getBatteryInfo(intent).toString()
-        TaskUtils.batteryInfo = batteryInfo
-
+        DeviceStateUtils.batteryInfo = BatteryUtils.getBatteryInfo(intent).toString()
         val levelNew = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, 0)
-        val levelOld = TaskUtils.batteryLevel
-        val isLevelChanged = levelNew != levelOld
-        TaskUtils.batteryLevel = levelNew
-
+        DeviceStateUtils.batteryLevel = levelNew
         val scale: Int = intent.getIntExtra(BatteryManager.EXTRA_SCALE, 100)
-        TaskUtils.batteryPct = levelNew.toFloat() / scale.toFloat() * 100
-
+        DeviceStateUtils.batteryPct = levelNew.toFloat() / scale.toFloat() * 100
         val pluggedNew: Int = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, -1)
-        val pluggedOld = TaskUtils.batteryPlugged
-        val isPluggedChanged = pluggedNew != pluggedOld
-        TaskUtils.batteryPlugged = pluggedNew
-
-        val statusNew: Int = intent.getIntExtra(BatteryManager.EXTRA_STATUS, -1)
-        val statusOld = TaskUtils.batteryStatus
-        val isStatusChanged = statusNew != statusOld
-        TaskUtils.batteryStatus = statusNew
-
-        val voltage: Int = intent.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0)
-        TaskUtils.batteryVoltage = voltage
-
+        DeviceStateUtils.batteryPlugged = pluggedNew
+        DeviceStateUtils.batteryStatus = intent.getIntExtra(BatteryManager.EXTRA_STATUS, -1)
+        DeviceStateUtils.batteryVoltage = intent.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0)
         //EXTRA_TEMPERATURE 单位为 0.1℃，换算为 ℃
-        val temperature: Int = intent.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) / 10
-        TaskUtils.batteryTemperature = temperature
-
-        val healthNew: Int = intent.getIntExtra(BatteryManager.EXTRA_HEALTH, BatteryManager.BATTERY_HEALTH_UNKNOWN)
-        val healthOld = TaskUtils.batteryHealth
-        val isHealthChanged = healthNew != healthOld
-        TaskUtils.batteryHealth = healthNew
+        DeviceStateUtils.batteryTemperature = intent.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) / 10
+        DeviceStateUtils.batteryHealth =
+            intent.getIntExtra(BatteryManager.EXTRA_HEALTH, BatteryManager.BATTERY_HEALTH_UNKNOWN)
 
         //低电量提醒：低于20%且未充电时经已配置的 Max 通道推一条，同一放电周期只推一次，充电后重置
         if (pluggedNew != 0) {
             if (SettingUtils.lowBatteryNotified) SettingUtils.lowBatteryNotified = false
-        } else if (TaskUtils.batteryPct < 20 && !SettingUtils.lowBatteryNotified) {
+        } else if (DeviceStateUtils.batteryPct < 20 && !SettingUtils.lowBatteryNotified) {
             SettingUtils.lowBatteryNotified = true
             Thread {
                 try {
                     val sender = Core.sender.getAllNonCache().firstOrNull { it.status == 1 && it.type == TYPE_SERVERCHAN }
                     if (sender != null) {
                         val setting = Gson().fromJson(sender.jsonSetting, ServerchanSetting::class.java)
-                        val pct = TaskUtils.batteryPct.toInt()
+                        val pct = DeviceStateUtils.batteryPct.toInt()
                         val msgInfo = MsgInfo(
                             "app", "低电量提醒",
                             "设备电量仅剩 $pct%，且未在充电，请及时充电，避免短信转发中断。",
@@ -91,50 +64,5 @@ class BatteryReceiver : BroadcastReceiver() {
                 }
             }.start()
         }
-
-        //电量改变
-        if (isLevelChanged) {
-            Log.d(TAG, "电量改变")
-            val request = OneTimeWorkRequestBuilder<BatteryWorker>().setInputData(
-                workDataOf(
-                    TaskWorker.CONDITION_TYPE to TASK_CONDITION_BATTERY,
-                    "status" to statusNew,
-                    "level_new" to levelNew,
-                    "level_old" to levelOld,
-                )
-            ).build()
-            WorkManager.getInstance(context).enqueue(request)
-        }
-
-        //充电状态改变（含电池健康度变化）
-        if (isPluggedChanged || isStatusChanged || isHealthChanged) {
-            Log.d(TAG, "充电状态改变")
-            val inputData = workDataOf(
-                TaskWorker.CONDITION_TYPE to TASK_CONDITION_CHARGE,
-                "status_new" to statusNew,
-                "status_old" to statusOld,
-                "plugged_new" to pluggedNew,
-                "plugged_old" to pluggedOld,
-                "health_new" to healthNew,
-                "health_old" to healthOld,
-                "voltage" to voltage,
-                "temperature" to temperature,
-            )
-            // 使用 hashcode 生成唯一的标识符
-            val inputDataHash = inputData.hashCode().toString()
-            // 检查是否已经存在具有相同输入数据的工作
-            val existingWorkPolicy = if (WorkManager.getInstance(context).getWorkInfosByTag(inputDataHash).get().isEmpty()) {
-                ExistingWorkPolicy.REPLACE
-            } else {
-                ExistingWorkPolicy.KEEP
-            }
-            val request = OneTimeWorkRequestBuilder<BatteryWorker>()
-                .setInputData(inputData)
-                .addTag(inputDataHash)
-                .build()
-            WorkManager.getInstance(context).enqueueUniqueWork(inputDataHash, existingWorkPolicy, request)
-        }
-
     }
-
 }

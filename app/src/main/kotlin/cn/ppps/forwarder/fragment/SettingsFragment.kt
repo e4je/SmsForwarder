@@ -20,7 +20,6 @@ import android.widget.AdapterView
 import android.widget.CompoundButton
 import android.widget.EditText
 import android.widget.LinearLayout
-import android.widget.RadioGroup
 import android.widget.TextView
 import androidx.annotation.RequiresApi
 import androidx.core.content.ContextCompat
@@ -37,7 +36,6 @@ import cn.ppps.forwarder.databinding.FragmentSettingsBinding
 import cn.ppps.forwarder.entity.CloneInfo
 import cn.ppps.forwarder.entity.SimInfo
 import cn.ppps.forwarder.receiver.BootCompletedReceiver
-import cn.ppps.forwarder.service.BluetoothScanService
 import cn.ppps.forwarder.service.ForegroundService
 import cn.ppps.forwarder.service.NotificationService
 import cn.ppps.forwarder.utils.ACTION_RESTART
@@ -46,7 +44,6 @@ import cn.ppps.forwarder.utils.ACTION_STOP
 import cn.ppps.forwarder.utils.ACTION_UPDATE_NOTIFICATION
 import cn.ppps.forwarder.utils.AppUtils.getAppPackageName
 import cn.ppps.forwarder.utils.BackupUtils
-import cn.ppps.forwarder.utils.BluetoothUtils
 import cn.ppps.forwarder.utils.CommonUtils
 import cn.ppps.forwarder.utils.DataProvider
 import cn.ppps.forwarder.utils.EVENT_LOAD_APP_LIST
@@ -55,13 +52,10 @@ import cn.ppps.forwarder.utils.KEY_DEFAULT_SELECTION
 import cn.ppps.forwarder.utils.KeepAliveUtils
 import cn.ppps.forwarder.utils.Log
 import cn.ppps.forwarder.utils.PhoneUtils
-import cn.ppps.forwarder.utils.ProximitySensorScreenHelper
 import cn.ppps.forwarder.utils.SettingUtils
 import cn.ppps.forwarder.utils.XToastUtils
 import cn.ppps.forwarder.widget.GuideTipsDialog
 import cn.ppps.forwarder.workers.LoadAppListWorker
-import com.hjq.language.LocaleContract
-import com.hjq.language.MultiLanguages
 import com.hjq.permissions.OnPermissionCallback
 import com.hjq.permissions.XXPermissions
 import com.hjq.permissions.permission.PermissionLists
@@ -140,12 +134,8 @@ class SettingsFragment : BaseFragment<FragmentSettingsBinding?>(), View.OnClickL
         //转发应用通知
         switchEnableAppNotify(binding!!.sbEnableAppNotify, binding!!.scbCancelAppNotify, binding!!.scbNotUserPresent)
 
-        //发现蓝牙设备服务
-        switchEnableBluetooth(binding!!.sbEnableBluetooth, binding!!.layoutBluetoothSetting, binding!!.xsbScanInterval, binding!!.scbIgnoreAnonymous)
         //短信指令
         switchEnableSmsCommand(binding!!.sbEnableSmsCommand, binding!!.etSafePhone)
-        //靠近听筒关屏
-        switchEnableCloseToEarpieceTurnOffScreen(binding!!.layoutEnableCloseToEarpieceTurnOffScreen, binding!!.sbEnableCloseToEarpieceTurnOffScreen)
         //启动时异步获取已安装App信息
         switchEnableLoadAppList(binding!!.sbEnableLoadAppList, binding!!.scbLoadUserApp, binding!!.scbLoadSystemApp)
         //设置自动消除额外APP通知
@@ -195,12 +185,8 @@ class SettingsFragment : BaseFragment<FragmentSettingsBinding?>(), View.OnClickL
         switchSmsTemplate(binding!!.sbSmsTemplate)
         //自定义模板
         editSmsTemplate(binding!!.etSmsTemplate)
-        //纯自动任务模式
-        switchDirectlyToTask(binding!!.sbDirectlyToTask)
         //调试模式
         switchDebugMode(binding!!.sbDebugMode)
-        //多语言设置
-        switchLanguage(binding!!.rgMainLanguages)
 
         initViewsFinished = true
     }
@@ -602,80 +588,8 @@ class SettingsFragment : BaseFragment<FragmentSettingsBinding?>(), View.OnClickL
         }
     }
 
-    //发现蓝牙设备服务
-    private fun switchEnableBluetooth(@SuppressLint("UseSwitchCompatOrMaterialCode") sbEnableBluetooth: SwitchButton, layoutBluetoothSetting: LinearLayout, xsbScanInterval: XSeekBar, scbIgnoreAnonymous: SmoothCheckBox) {
-        sbEnableBluetooth.setOnCheckedChangeListener { _: CompoundButton?, isChecked: Boolean ->
-            SettingUtils.enableBluetooth = isChecked
-            layoutBluetoothSetting.visibility = if (isChecked) View.VISIBLE else View.GONE
-            if (isChecked) {
-                XXPermissions.with(this)
-                    .permission(PermissionLists.getBluetoothScanPermission())
-                    .permission(PermissionLists.getBluetoothConnectPermission())
-                    .permission(PermissionLists.getBluetoothAdvertisePermission())
-                    .permission(PermissionLists.getAccessFineLocationPermission())
-                    .request(object : OnPermissionCallback {
-                        override fun onResult(grantedList: MutableList<IPermission>, deniedList: MutableList<IPermission>) {
-                            val allGranted = deniedList.isEmpty()
-                            if (!allGranted) {
-                                // 判断请求失败的权限是否被用户勾选了不再询问的选项
-                                val doNotAskAgain = XXPermissions.isDoNotAskAgainPermissions(requireActivity(), deniedList)
-                                if (doNotAskAgain) {
-                                    XToastUtils.error(R.string.toast_denied_never)
-                                    XXPermissions.startPermissionActivity(requireContext(), deniedList)
-                                }
-                                // 处理权限请求失败的逻辑
-                                XToastUtils.warning(getString(R.string.enable_bluetooth) + ": " + getString(R.string.toast_granted_part))
-                                SettingUtils.enableBluetooth = false
-                                sbEnableBluetooth.isChecked = false
-                                restartBluetoothService(ACTION_STOP)
-                                return
-                            }
-                            restartBluetoothService(ACTION_START)
-                        }
-                    })
-            } else {
-                restartBluetoothService(ACTION_STOP)
-            }
-        }
-        val isEnable = SettingUtils.enableBluetooth
-        sbEnableBluetooth.isChecked = isEnable
-        layoutBluetoothSetting.visibility = if (isEnable) View.VISIBLE else View.GONE
-
-        //扫描蓝牙设备间隔
-        xsbScanInterval.setDefaultValue((SettingUtils.bluetoothScanInterval / 1000).toInt())
-        xsbScanInterval.setOnSeekBarListener { _: XSeekBar?, newValue: Int ->
-            if (newValue * 1000L != SettingUtils.bluetoothScanInterval) {
-                SettingUtils.bluetoothScanInterval = newValue * 1000L
-                restartBluetoothService()
-            }
-        }
-
-        //是否忽略匿名设备
-        scbIgnoreAnonymous.isChecked = SettingUtils.bluetoothIgnoreAnonymous
-        scbIgnoreAnonymous.setOnCheckedChangeListener { _: SmoothCheckBox, isChecked: Boolean ->
-            SettingUtils.bluetoothIgnoreAnonymous = isChecked
-            restartBluetoothService()
-        }
-
-    }
 
     //重启蓝牙扫描服务
-    private fun restartBluetoothService(action: String = ACTION_RESTART) {
-        if (!initViewsFinished) return
-        Log.d(TAG, "restartBluetoothService, action: $action")
-        val serviceIntent = Intent(requireContext(), BluetoothScanService::class.java)
-        //如果蓝牙功能已启用，但是系统蓝牙功能不可用，则关闭蓝牙功能
-        if (SettingUtils.enableBluetooth && (!BluetoothUtils.isBluetoothEnabled() || !BluetoothUtils.hasBluetoothCapability(App.context))) {
-            XToastUtils.error(getString(R.string.toast_bluetooth_not_enabled))
-            SettingUtils.enableBluetooth = false
-            binding!!.sbEnableBluetooth.isChecked = false
-            binding!!.layoutBluetoothSetting.visibility = View.GONE
-            serviceIntent.action = ACTION_STOP
-        } else {
-            serviceIntent.action = action
-        }
-        requireContext().startService(serviceIntent)
-    }
 
 
 
@@ -729,22 +643,6 @@ class SettingsFragment : BaseFragment<FragmentSettingsBinding?>(), View.OnClickL
         })
     }
 
-    //靠近听筒关屏
-    private fun switchEnableCloseToEarpieceTurnOffScreen(
-        layoutEnableCloseToEarpieceTurnOffScreen: View,
-        sbEnableCloseToEarpieceTurnOffScreen: SwitchButton
-    ) {
-        if (!ProximitySensorScreenHelper.isEnable()) {
-            layoutEnableCloseToEarpieceTurnOffScreen.visibility = View.GONE
-            return
-        }
-        sbEnableCloseToEarpieceTurnOffScreen.setOnCheckedChangeListener { _: CompoundButton?, isChecked: Boolean ->
-            SettingUtils.enableCloseToEarpieceTurnOffScreen = isChecked
-            ProximitySensorScreenHelper.refresh(requireContext().applicationContext)
-        }
-        sbEnableCloseToEarpieceTurnOffScreen.isChecked =
-            SettingUtils.enableCloseToEarpieceTurnOffScreen
-    }
 
     //设置自动消除额外APP通知
     private fun editExtraAppList(textAppList: EditText) {
@@ -1037,18 +935,6 @@ class SettingsFragment : BaseFragment<FragmentSettingsBinding?>(), View.OnClickL
     }
 
 
-    //纯自动任务模式
-    private fun switchDirectlyToTask(@SuppressLint("UseSwitchCompatOrMaterialCode") switchDirectlyToTask: SwitchButton) {
-        switchDirectlyToTask.isChecked = SettingUtils.enablePureTaskMode
-        switchDirectlyToTask.setOnCheckedChangeListener { _: CompoundButton?, isChecked: Boolean ->
-            SettingUtils.enablePureTaskMode = isChecked
-            if (isChecked) {
-                MaterialDialog.Builder(requireContext()).content(getString(R.string.enabling_pure_client_mode)).positiveText(R.string.lab_yes).onPositive { _: MaterialDialog?, _: DialogAction? ->
-                    XUtil.exitApp()
-                }.negativeText(R.string.lab_no).show()
-            }
-        }
-    }
 
     //调试模式
     private fun switchDebugMode(@SuppressLint("UseSwitchCompatOrMaterialCode") switchDebugMode: SwitchButton) {
@@ -1059,68 +945,6 @@ class SettingsFragment : BaseFragment<FragmentSettingsBinding?>(), View.OnClickL
         }
     }
 
-    //多语言设置
-    private fun switchLanguage(rgMainLanguages: RadioGroup) {
-        val context = App.context
-        rgMainLanguages.check(
-            if (MultiLanguages.isSystemLanguage(context)) {
-                R.id.rb_main_language_auto
-            } else {
-                when (MultiLanguages.getAppLanguage(context)) {
-                    LocaleContract.getSimplifiedChineseLocale() -> R.id.rb_main_language_cn
-                    LocaleContract.getTraditionalChineseLocale() -> R.id.rb_main_language_tw
-                    LocaleContract.getEnglishLocale() -> R.id.rb_main_language_en
-                    else -> R.id.rb_main_language_auto
-                }
-            }
-        )
-
-        rgMainLanguages.setOnCheckedChangeListener { _, checkedId ->
-            val oldLang = MultiLanguages.getAppLanguage(context)
-            var newLang = MultiLanguages.getSystemLanguage(context)
-            //SettingUtils.isFlowSystemLanguage = false
-            when (checkedId) {
-                R.id.rb_main_language_auto -> {
-                    // 只为了触发onAppLocaleChange
-                    MultiLanguages.setAppLanguage(context, newLang)
-                    // SettingUtils.isFlowSystemLanguage = true
-                    // 跟随系统
-                    MultiLanguages.clearAppLanguage(context)
-                }
-
-                R.id.rb_main_language_cn -> {
-                    // 简体中文
-                    newLang = LocaleContract.getSimplifiedChineseLocale()
-                    MultiLanguages.setAppLanguage(context, newLang)
-                }
-
-                R.id.rb_main_language_tw -> {
-                    // 繁体中文
-                    newLang = LocaleContract.getTraditionalChineseLocale()
-                    MultiLanguages.setAppLanguage(context, newLang)
-                }
-
-                R.id.rb_main_language_en -> {
-                    // 英语
-                    newLang = LocaleContract.getEnglishLocale()
-                    MultiLanguages.setAppLanguage(context, newLang)
-                }
-            }
-
-            // 重启应用
-            Log.d(TAG, "oldLang: $oldLang, newLang: $newLang")
-            if (oldLang.toString() != newLang.toString()) {
-                //CommonUtils.switchLanguage(oldLang, newLang)
-                XToastUtils.toast(R.string.multi_languages_toast)
-                //切换语种后重启APP
-                Thread.sleep(200)
-                val intent = Intent(App.context, MainActivity::class.java)
-                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-                startActivity(intent)
-                requireActivity().finish()
-            }
-        }
-    }
 
     //获取当前手机品牌
     private fun getAutoStartTips(): String {

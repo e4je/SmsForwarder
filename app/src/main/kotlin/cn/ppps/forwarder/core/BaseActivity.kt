@@ -5,7 +5,6 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import androidx.viewbinding.ViewBinding
-import com.hjq.language.MultiLanguages
 import cn.ppps.forwarder.utils.EVENT_TOAST_ERROR
 import cn.ppps.forwarder.utils.EVENT_TOAST_INFO
 import cn.ppps.forwarder.utils.EVENT_TOAST_SUCCESS
@@ -40,11 +39,8 @@ open class BaseActivity<Binding : ViewBinding?> : XPageActivity() {
         protected set
 
     override fun attachBaseContext(newBase: Context) {
-        //注入字体
-        //super.attachBaseContext(ViewPumpContextWrapper.wrap(newBase))
-        // 绑定语种
-        //super.attachBaseContext(ViewPumpContextWrapper.wrap(MultiLanguages.attach(newBase)))
-        super.attachBaseContext(MultiLanguages.attach(newBase))
+        // 固定简体中文（精简版已移除多语言）
+        super.attachBaseContext(cn.ppps.forwarder.utils.CommonUtils.wrapZhContext(newBase))
     }
 
     override fun getCustomRootView(): View? {

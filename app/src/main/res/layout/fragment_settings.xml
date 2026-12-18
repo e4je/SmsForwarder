@@ -343,117 +343,6 @@
 
             </LinearLayout>
 
-            <LinearLayout
-                style="@style/BarStyle.Switch"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="vertical">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="@string/enable_bluetooth"
-                            android:textStyle="bold"
-                            tools:ignore="RelativeOverlap" />
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="@string/enable_bluetooth_tips"
-                            android:textSize="@dimen/text_size_mini"
-                            tools:ignore="SmallSp" />
-
-                    </LinearLayout>
-
-                    <com.xuexiang.xui.widget.button.switchbutton.SwitchButton
-                        android:id="@+id/sb_enable_bluetooth"
-                        style="@style/SwitchButtonStyle"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        tools:ignore="TouchTargetSizeCheck,DuplicateSpeakableTextCheck" />
-
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/layout_bluetooth_setting"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="5dp"
-                    android:orientation="vertical">
-
-                    <View
-                        android:layout_width="match_parent"
-                        android:layout_height="1dp"
-                        android:background="?attr/xui_config_color_separator_light" />
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="5dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="5dp"
-                            android:text="@string/scan_interval"
-                            android:textSize="@dimen/text_size_small"
-                            android:textStyle="bold" />
-
-                        <com.xuexiang.xui.widget.picker.XSeekBar
-                            android:id="@+id/xsb_scan_interval"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="5dp"
-                            android:layout_weight="1"
-                            android:padding="0dp"
-                            app:xsb_max="120"
-                            app:xsb_min="1" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="5dp"
-                            android:text="@string/seconds"
-                            android:textSize="@dimen/text_size_small"
-                            android:textStyle="bold" />
-
-                        <com.xuexiang.xui.widget.button.SmoothCheckBox
-                            android:id="@+id/scb_ignore_anonymous"
-                            android:layout_width="15dp"
-                            android:layout_height="15dp"
-                            android:layout_marginStart="@dimen/config_margin_10dp"
-                            app:scb_color_checked="@color/colorPrimary"
-                            tools:ignore="SpeakableTextPresentCheck,TouchTargetSizeCheck" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="2dp"
-                            android:singleLine="true"
-                            android:text="@string/ignore_anonymous"
-                            android:textSize="@dimen/text_size_small"
-                            tools:ignore="SmallSp" />
-
-                    </LinearLayout>
-
-                </LinearLayout>
-
-            </LinearLayout>
 
             <LinearLayout
                 style="@style/BarStyle.Switch"
@@ -499,43 +388,6 @@
 
             </LinearLayout>
 
-            <LinearLayout
-                android:id="@+id/layout_enable_close_to_earpiece_turn_off_screen"
-                style="@style/BarStyle.Switch"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical">
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/close_to_earpiece_turn_off_screen"
-                        android:textStyle="bold"
-                        tools:ignore="RelativeOverlap" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/close_to_earpiece_turn_off_screen_tips"
-                        android:textSize="@dimen/text_size_mini"
-                        tools:ignore="SmallSp" />
-
-                </LinearLayout>
-
-                <com.xuexiang.xui.widget.button.switchbutton.SwitchButton
-                    android:id="@+id/sb_enable_close_to_earpiece_turn_off_screen"
-                    style="@style/SwitchButtonStyle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    tools:ignore="TouchTargetSizeCheck" />
-
-            </LinearLayout>
 
             <LinearLayout
                 style="@style/BarStyle.Switch"
@@ -964,66 +816,6 @@
 
             </LinearLayout>
 
-            <LinearLayout
-                style="@style/BarStyle.Switch"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:visibility="gone">
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/enable_accessibility_service"
-                            android:textStyle="bold"
-                            tools:ignore="RelativeOverlap" />
-
-                        <com.xuexiang.xui.widget.button.shadowbutton.RippleShadowShadowButton
-                            android:id="@+id/btn_option"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="5dp"
-                            android:gravity="center"
-                            android:padding="3dp"
-                            android:text="@string/display_floating_controls"
-                            android:textColor="@color/white"
-                            android:textSize="@dimen/text_size_mini"
-                            app:sb_color_unpressed="@color/colorPrimary"
-                            app:sb_ripple_color="@color/white"
-                            app:sb_ripple_duration="500"
-                            app:sb_shape_type="rectangle"
-                            tools:ignore="PrivateResource,SmallSp,TextContrastCheck,TouchTargetSizeCheck" />
-
-                    </LinearLayout>
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="@string/assists_description"
-                        android:textSize="@dimen/text_size_mini"
-                        tools:ignore="SmallSp" />
-
-                </LinearLayout>
-
-                <com.xuexiang.xui.widget.button.switchbutton.SwitchButton
-                    android:id="@+id/sb_enable_accessibility_service"
-                    style="@style/SwitchButtonStyle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    tools:ignore="TouchTargetSizeCheck" />
-
-            </LinearLayout>
 
             <LinearLayout
                 style="@style/BarStyle"
@@ -1483,41 +1275,6 @@
 
             </LinearLayout>
 
-            <LinearLayout
-                style="@style/BarStyle.Switch"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:visibility="gone">
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="@string/pure_task_mode"
-                        android:textStyle="bold"
-                        tools:ignore="RelativeOverlap" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="@string/pure_task_mode_tips"
-                        android:textSize="@dimen/text_size_mini"
-                        tools:ignore="SmallSp" />
-
-                </LinearLayout>
-
-                <com.xuexiang.xui.widget.button.switchbutton.SwitchButton
-                    android:id="@+id/sb_directly_to_task"
-                    style="@style/SwitchButtonStyle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" />
-
-            </LinearLayout>
 
             <LinearLayout
                 style="@style/BarStyle.Switch"
@@ -1643,67 +1400,6 @@
 
             </LinearLayout>
 
-            <LinearLayout
-                style="@style/BarStyle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:baselineAligned="false"
-                android:gravity="center_vertical"
-                android:orientation="vertical"
-                tools:ignore="RtlSymmetry">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/multi_languages"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="5dp"
-                        android:text="@string/multi_languages_tips"
-                        android:textSize="@dimen/text_size_mini"
-                        tools:ignore="SmallSp" />
-
-                </LinearLayout>
-
-                <RadioGroup
-                    android:id="@+id/rg_main_languages"
-                    style="@style/rg_style"
-                    android:gravity="center_horizontal"
-                    android:orientation="horizontal">
-
-                    <RadioButton
-                        android:id="@+id/rb_main_language_auto"
-                        style="@style/rg_rb_style"
-                        android:checked="true"
-                        android:text="@string/follow_system" />
-
-                    <RadioButton
-                        android:id="@+id/rb_main_language_cn"
-                        style="@style/rg_rb_style"
-                        android:text="@string/simplified_chinese" />
-
-                    <RadioButton
-                        android:id="@+id/rb_main_language_tw"
-                        style="@style/rg_rb_style"
-                        android:text="@string/traditional_chinese" />
-
-                    <RadioButton
-                        android:id="@+id/rb_main_language_en"
-                        style="@style/rg_rb_style"
-                        android:text="@string/english" />
-
-                </RadioGroup>
-
-            </LinearLayout>
 
         </LinearLayout>
 

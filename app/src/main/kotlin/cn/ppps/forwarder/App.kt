@@ -2,13 +2,9 @@ package cn.ppps.forwarder
 
 import android.annotation.SuppressLint
 import android.app.Application
-import android.bluetooth.BluetoothAdapter
-import android.bluetooth.BluetoothDevice
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.net.ConnectivityManager
-import android.net.wifi.WifiManager
 import android.os.Build
 import androidx.lifecycle.MutableLiveData
 import androidx.multidex.MultiDex
@@ -20,13 +16,8 @@ import cn.ppps.forwarder.database.repository.LogsRepository
 import cn.ppps.forwarder.database.repository.MsgRepository
 import cn.ppps.forwarder.database.repository.RuleRepository
 import cn.ppps.forwarder.database.repository.SenderRepository
-import cn.ppps.forwarder.database.repository.TaskRepository
 import cn.ppps.forwarder.entity.SimInfo
 import cn.ppps.forwarder.receiver.BatteryReceiver
-import cn.ppps.forwarder.receiver.BluetoothReceiver
-import cn.ppps.forwarder.receiver.LockScreenReceiver
-import cn.ppps.forwarder.receiver.NetworkChangeReceiver
-import cn.ppps.forwarder.service.BluetoothScanService
 import cn.ppps.forwarder.service.ForegroundService
 import cn.ppps.forwarder.service.HttpServerService
 import cn.ppps.forwarder.utils.ACTION_START
@@ -34,14 +25,10 @@ import cn.ppps.forwarder.utils.AppInfo
 import cn.ppps.forwarder.utils.HistoryUtils
 import cn.ppps.forwarder.utils.HttpServerUtils
 import cn.ppps.forwarder.utils.Log
-import cn.ppps.forwarder.utils.ProximitySensorScreenHelper
 import cn.ppps.forwarder.utils.SecurityDefaults
 import cn.ppps.forwarder.utils.SettingUtils
 import cn.ppps.forwarder.utils.SharedPreference
 import cn.ppps.forwarder.utils.sdkinit.XBasicLibInit
-import cn.ppps.forwarder.utils.sdkinit.XUpdateInit
-import com.hjq.language.MultiLanguages
-import com.hjq.language.OnLanguageListener
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import java.io.BufferedWriter
@@ -61,7 +48,6 @@ class App : Application(), Configuration.Provider by Core {
     val logsRepository by lazy { LogsRepository(database.logsDao()) }
     val ruleRepository by lazy { RuleRepository(database.ruleDao()) }
     val senderRepository by lazy { SenderRepository(database.senderDao()) }
-    val taskRepository by lazy { TaskRepository(database.taskDao()) }
 
     companion object {
         const val TAG: String = "SmsForwarder"
@@ -108,9 +94,8 @@ class App : Application(), Configuration.Provider by Core {
     }
 
     override fun attachBaseContext(base: Context) {
-        //super.attachBaseContext(base)
-        // 绑定语种
-        super.attachBaseContext(MultiLanguages.attach(base))
+        // 固定简体中文（精简版已移除多语言）
+        super.attachBaseContext(cn.ppps.forwarder.utils.CommonUtils.wrapZhContext(base))
         //解决4.x运行崩溃的问题
         MultiDex.install(this)
     }
@@ -170,46 +155,6 @@ class App : Application(), Configuration.Provider by Core {
             val batteryFilter = IntentFilter(Intent.ACTION_BATTERY_CHANGED)
             registerReceiver(batteryReceiver, batteryFilter)
 
-            //监听蓝牙状态变化
-            val bluetoothReceiver = BluetoothReceiver()
-            val filter = IntentFilter().apply {
-                addAction(BluetoothDevice.ACTION_FOUND)
-                addAction(BluetoothAdapter.ACTION_DISCOVERY_FINISHED)
-                addAction(BluetoothAdapter.ACTION_STATE_CHANGED)
-                addAction(BluetoothAdapter.ACTION_SCAN_MODE_CHANGED)
-                addAction(BluetoothAdapter.ACTION_LOCAL_NAME_CHANGED)
-                addAction(BluetoothAdapter.ACTION_CONNECTION_STATE_CHANGED)
-                addAction(BluetoothDevice.ACTION_BOND_STATE_CHANGED)
-                addAction(BluetoothDevice.ACTION_ACL_CONNECTED)
-                addAction(BluetoothDevice.ACTION_ACL_DISCONNECTED)
-            }
-            registerReceiver(bluetoothReceiver, filter)
-            if (SettingUtils.enableBluetooth) {
-                val bluetoothScanServiceIntent = Intent(this, BluetoothScanService::class.java)
-                bluetoothScanServiceIntent.action = ACTION_START
-                startService(bluetoothScanServiceIntent)
-            }
-
-            //监听网络变化
-            val networkReceiver = NetworkChangeReceiver()
-            val networkFilter = IntentFilter().apply {
-                addAction(ConnectivityManager.CONNECTIVITY_ACTION)
-                addAction(WifiManager.WIFI_STATE_CHANGED_ACTION)
-                addAction(WifiManager.NETWORK_STATE_CHANGED_ACTION)
-                //addAction("android.intent.action.DATA_CONNECTION_STATE_CHANGED")
-            }
-            registerReceiver(networkReceiver, networkFilter)
-
-            //监听锁屏&解锁
-            val lockScreenReceiver = LockScreenReceiver()
-            val lockScreenFilter = IntentFilter().apply {
-                addAction(Intent.ACTION_SCREEN_OFF)
-                addAction(Intent.ACTION_SCREEN_ON)
-                addAction(Intent.ACTION_USER_PRESENT)
-            }
-            registerReceiver(lockScreenReceiver, lockScreenFilter)
-            //靠近听筒关屏
-            ProximitySensorScreenHelper.refresh(this)
         } catch (e: Exception) {
             e.printStackTrace()
             Log.e(TAG, "onCreate: $e")
@@ -232,34 +177,11 @@ class App : Application(), Configuration.Provider by Core {
         Log.init(applicationContext)
         // 转发历史工具类初始化
         HistoryUtils.init(applicationContext)
-        // 版本更新初始化
-        XUpdateInit.init(this)
-        // 初始化语种切换框架
-        MultiLanguages.init(this)
-        // 设置语种变化监听器
-        MultiLanguages.setOnLanguageListener(object : OnLanguageListener {
-            override fun onAppLocaleChange(oldLocale: Locale, newLocale: Locale) {
-                // 注意：只有setAppLanguage时触发，clearAppLanguage时不触发
-                Log.i(TAG, "监听到应用切换了语种，旧语种：$oldLocale，新语种：$newLocale")
-                switchLanguage(newLocale)
-            }
-
-            override fun onSystemLocaleChange(oldLocale: Locale, newLocale: Locale) {
-                Log.i(TAG, "监听到系统切换了语种，旧语种：$oldLocale，新语种：$newLocale")
-                switchLanguage(newLocale)
-                /*val isFlowSystem = SettingUtils.isFlowSystemLanguage //MultiLanguages.isSystemLanguage(context)取值不对，一直是false
-                Log.i(TAG, "监听到系统切换了语种，旧语种：$oldLocale，新语种：$newLocale，是否跟随系统：$isFlowSystem")
-                if (isFlowSystem) {
-                    CommonUtils.switchLanguage(oldLocale, newLocale)
-                }*/
-            }
-        })
-        switchLanguage(MultiLanguages.getAppLanguage(this))
+        initTagMaps()
     }
 
-    //多语言切换时枚举常量自动切换语言
-    private fun switchLanguage(newLocale: Locale) {
-        isNeedSpaceBetweenWords = !newLocale.language.contains("zh")
+    //初始化自定义模板可用变量标签（固定简体中文）
+    private fun initTagMaps() {
 
         //自定义模板可用变量标签
         COMMON_TAG_MAP.clear()

@@ -265,9 +265,6 @@ dependencies {
     //下拉刷新
     implementation 'com.github.xuexiangjys.SmartRefreshLayout:refresh-header:1.1.6'
     implementation 'com.github.xuexiangjys.SmartRefreshLayout:refresh-layout:1.1.6'
-    //WebView
-    implementation 'com.github.xuexiangjys.AgentWeb:agentweb-core:1.0.1'
-    implementation 'com.github.xuexiangjys.AgentWeb:agentweb-download:1.0.1'//选填
     //屏幕适配AutoSize：https://github.com/JessYanCoding/AndroidAutoSize
     implementation 'me.jessyan:autosize:1.2.1'
 
@@ -305,9 +302,6 @@ dependencies {
     //LiveEventBus：https://github.com/JeremyLiao/LiveEventBus
     implementation 'io.github.jeremyliao:live-event-bus-x:1.8.0'
 
-    //MarkdownView：https://github.com/tiagohm/MarkdownView
-    implementation 'com.github.pppscn.MarkdownView:library:0.19.0'
-    //implementation 'com.github.pppscn.MarkdownView:emoji:0.19.0'
 
     def retrofit2_version = '2.9.0'
     //noinspection GradleDependency
@@ -326,8 +320,6 @@ dependencies {
 
     //权限请求框架：https://github.com/getActivity/XXPermissions
     implementation 'com.github.getActivity:XXPermissions:28.0'
-    //语种切换框架：https://github.com/getActivity/MultiLanguages
-    implementation 'com.github.getActivity:MultiLanguages:10.2'
 
     // https://jakartaee.github.io/mail-api/Android
 
@@ -347,10 +339,6 @@ dependencies {
     implementation 'cn.ppps.andserver:api:2.1.12'
     kapt 'cn.ppps.andserver:processor:2.1.12'
 
-    //Partial implementation of Quartz Cron Java for Android: https://github.com/gatewayapps/crondroid
-    implementation 'gatewayapps.crondroid:crondroid:1.0.0'
-    //Java Parser For Cron Expressions: https://github.com/grahamar/cron-parser
-    implementation 'net.redhogs.cronparser:cron-parser-core:3.5'
 
     //侧边栏菜单：https://github.com/yarolegovich/SlidingRootNav
     implementation 'com.yarolegovich:sliding-root-nav:1.1.1'

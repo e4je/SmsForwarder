@@ -5,7 +5,6 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.graphics.Rect
 import android.os.Build
 import android.text.SpannableString
 import android.text.SpannableStringBuilder
@@ -20,7 +19,6 @@ import android.widget.GridLayout
 import android.widget.TextView
 import androidx.annotation.ColorInt
 import androidx.core.app.NotificationManagerCompat
-import androidx.fragment.app.Fragment
 import cn.ppps.forwarder.App
 import cn.ppps.forwarder.App.Companion.APP_TAG_MAP
 import cn.ppps.forwarder.App.Companion.BATTERY_TAG_MAP
@@ -29,20 +27,12 @@ import cn.ppps.forwarder.App.Companion.COMMON_TAG_MAP
 import cn.ppps.forwarder.App.Companion.NETWORK_TAG_MAP
 import cn.ppps.forwarder.App.Companion.SMS_TAG_MAP
 import cn.ppps.forwarder.R
-import cn.ppps.forwarder.core.webview.AgentWebActivity
-import cn.ppps.forwarder.core.webview.AgentWebFragment
-import cn.ppps.forwarder.entity.ImageInfo
-import cn.ppps.forwarder.fragment.MarkdownFragment
-import cn.ppps.forwarder.fragment.ServiceProtocolFragment
 import cn.ppps.forwarder.service.NotificationService
-import com.xuexiang.xpage.base.XPageFragment
-import com.xuexiang.xpage.core.PageOption
 import com.xuexiang.xui.utils.ColorUtils
 import com.xuexiang.xui.widget.dialog.DialogLoader
 import com.xuexiang.xui.widget.dialog.materialdialog.DialogAction
 import com.xuexiang.xui.widget.dialog.materialdialog.MaterialDialog
 import com.xuexiang.xui.widget.dialog.materialdialog.MaterialDialog.SingleButtonCallback
-import com.xuexiang.xui.widget.imageview.preview.PreviewBuilder
 import com.xuexiang.xutil.XUtil
 import com.xuexiang.xutil.common.StringUtils
 import com.xuexiang.xutil.resource.ResUtils.getColor
@@ -59,10 +49,15 @@ import java.util.regex.Pattern
 @Suppress("RegExpRedundantEscape", "unused", "RegExpUnnecessaryNonCapturingGroup")
 class CommonUtils private constructor() {
     companion object {
-        /**
-         * 这里填写你的应用隐私政策网页地址
-         */
-        private const val PRIVACY_URL = "https://gitee.com/pp/SmsForwarder/raw/main/PRIVACY"
+        /** 固定简体中文 Locale 包装（精简版已移除多语言框架） */
+        @JvmStatic
+        fun wrapZhContext(base: Context): Context {
+            val locale = java.util.Locale.SIMPLIFIED_CHINESE
+            java.util.Locale.setDefault(locale)
+            val config = android.content.res.Configuration(base.resources.configuration)
+            config.setLocale(locale)
+            return base.createConfigurationContext(config)
+        }
 
         /**
          * 显示隐私政策的提示
@@ -113,38 +108,19 @@ class CommonUtils private constructor() {
          * @return 隐私政策说明
          */
         private fun getPrivacyContent(context: Context): SpannableStringBuilder {
-            return SpannableStringBuilder().append("    ").append(getString(R.string.privacy_content_1)).append(" ").append(getString(R.string.app_name)).append("!\n").append("    ").append(getString(R.string.privacy_content_2)).append("    ").append(getString(R.string.privacy_content_3)).append(getPrivacyLink(context, PRIVACY_URL)).append(getString(R.string.privacy_content_4)).append("    ").append(getString(R.string.privacy_content_5)).append(getPrivacyLink(context, PRIVACY_URL)).append(getString(R.string.privacy_content_6)).append("    ").append(getString(R.string.privacy_content_7))
+            return SpannableStringBuilder().append("    ").append(getString(R.string.privacy_content_1)).append(" ").append(getString(R.string.app_name)).append("!\n").append("    ").append(getString(R.string.privacy_content_2)).append("    ").append(getString(R.string.privacy_content_3)).append(getString(R.string.lab_privacy_name).format(getString(R.string.app_name))).append(getString(R.string.privacy_content_4)).append("    ").append(getString(R.string.privacy_content_5)).append(getString(R.string.lab_privacy_name).format(getString(R.string.app_name))).append(getString(R.string.privacy_content_6)).append("    ").append(getString(R.string.privacy_content_7))
         }
 
         /**
          * @param context 隐私政策的链接
          * @return
          */
-        @Suppress("SameParameterValue")
-        private fun getPrivacyLink(context: Context, privacyUrl: String): SpannableString {
-            val privacyName = String.format(
-                getString(R.string.lab_privacy_name), getString(R.string.app_name)
-            )
-            val spannableString = SpannableString(privacyName)
-            spannableString.setSpan(object : ClickableSpan() {
-                override fun onClick(widget: View) {
-                    goWeb(context, privacyUrl)
-                }
-            }, 0, privacyName.length, Spanned.SPAN_MARK_MARK)
-            return spannableString
-        }
 
         /**
          * 请求浏览器
          *
          * @param url
          */
-        @JvmStatic
-        fun goWeb(context: Context, url: String?) {
-            val intent = Intent(context, AgentWebActivity::class.java)
-            intent.putExtra(AgentWebFragment.KEY_URL, url)
-            context.startActivity(intent)
-        }
 
         /**
          * 打开用户协议和隐私协议
@@ -153,14 +129,6 @@ class CommonUtils private constructor() {
          * @param isPrivacy   是否是隐私协议
          * @param isImmersive 是否沉浸式
          */
-        @JvmStatic
-        fun gotoProtocol(fragment: XPageFragment?, isPrivacy: Boolean, isImmersive: Boolean) {
-            PageOption.to(ServiceProtocolFragment::class.java).putString(
-                ServiceProtocolFragment.KEY_PROTOCOL_TITLE, if (isPrivacy) getString(R.string.title_privacy_protocol) else getString(
-                    R.string.title_user_protocol
-                )
-            ).putBoolean(ServiceProtocolFragment.KEY_IS_IMMERSIVE, isImmersive).open(fragment!!)
-        }
 
         /**
          * 是否是深色的颜色
@@ -191,7 +159,6 @@ class CommonUtils private constructor() {
             editText.setSelection(newCursor)
         }
 
-        //==========图片预览===========//
         /**
          * 大图预览
          *
@@ -199,14 +166,6 @@ class CommonUtils private constructor() {
          * @param url      图片资源
          * @param view     小图加载控件
          */
-        fun previewPicture(fragment: Fragment?, url: String, view: View?) {
-            if (fragment == null || StringUtils.isEmpty(url)) {
-                return
-            }
-            val bounds = Rect()
-            view?.getGlobalVisibleRect(bounds)
-            PreviewBuilder.from(fragment).setImgs(ImageInfo.newInstance(url, bounds)).setCurrentIndex(0).setSingleFling(true).setProgressColor(R.color.xui_config_color_main_theme).setType(PreviewBuilder.IndicatorType.Number).start()
-        }
 
         /**
          * 打开Markdown链接并渲染
@@ -215,10 +174,6 @@ class CommonUtils private constructor() {
          * @param url   Markdown链接
          * @param isImmersive 是否沉浸式
          */
-        @JvmStatic
-        fun previewMarkdown(fragment: XPageFragment?, title: String, url: String, isImmersive: Boolean) {
-            PageOption.to(MarkdownFragment::class.java).putString(MarkdownFragment.KEY_MD_TITLE, title).putString(MarkdownFragment.KEY_MD_URL, url).putBoolean(MarkdownFragment.KEY_IS_IMMERSIVE, isImmersive).open(fragment!!)
-        }
 
         //检查自定义模板中的标签是否合法
         fun checkTemplateTag(template: String): String {

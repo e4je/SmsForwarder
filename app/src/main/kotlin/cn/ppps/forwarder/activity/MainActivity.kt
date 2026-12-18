@@ -24,7 +24,6 @@ import cn.ppps.forwarder.adapter.menu.DrawerItem
 import cn.ppps.forwarder.adapter.menu.SimpleItem
 import cn.ppps.forwarder.adapter.menu.SpaceItem
 import cn.ppps.forwarder.core.BaseActivity
-import cn.ppps.forwarder.core.webview.AgentWebActivity
 import cn.ppps.forwarder.databinding.ActivityMainBinding
 import cn.ppps.forwarder.fragment.AboutFragment
 import cn.ppps.forwarder.fragment.AppListFragment
@@ -33,15 +32,12 @@ import cn.ppps.forwarder.fragment.RulesFragment
 import cn.ppps.forwarder.fragment.SendersFragment
 import cn.ppps.forwarder.fragment.ServerFragment
 import cn.ppps.forwarder.fragment.SettingsFragment
-import cn.ppps.forwarder.fragment.TasksFragment
 import cn.ppps.forwarder.service.ForegroundService
 import cn.ppps.forwarder.utils.ACTION_START
 import cn.ppps.forwarder.utils.EVENT_LOAD_APP_LIST
 import cn.ppps.forwarder.utils.Log
 import cn.ppps.forwarder.utils.SettingUtils
 import cn.ppps.forwarder.utils.XToastUtils
-import cn.ppps.forwarder.utils.sdkinit.XUpdateInit
-import cn.ppps.forwarder.widget.GuideTipsDialog.Companion.showTips
 import cn.ppps.forwarder.workers.LoadAppListWorker
 import com.jeremyliao.liveeventbus.LiveEventBus
 import com.xuexiang.xui.XUI.getContext
@@ -49,7 +45,6 @@ import com.xuexiang.xui.utils.ResUtils
 import com.xuexiang.xui.utils.ThemeUtils
 import com.xuexiang.xui.utils.ViewUtils
 import com.xuexiang.xui.utils.WidgetUtils
-import com.xuexiang.xutil.net.NetworkUtils
 import com.yarolegovich.slidingrootnav.SlideGravity
 import com.yarolegovich.slidingrootnav.SlidingRootNav
 import com.yarolegovich.slidingrootnav.SlidingRootNavBuilder
@@ -63,11 +58,9 @@ class MainActivity : BaseActivity<ActivityMainBinding?>(), DrawerAdapter.OnItemS
     private val POS_RULE = 1
     private val POS_SENDER = 2
     private val POS_SETTING = 3
-    private val POS_TASK = 5 //4为空行
-    private val POS_SERVER = 6
-    private val POS_APPS = 7
-    private val POS_HELP = 9 //8为空行
-    private val POS_ABOUT = 10
+    private val POS_SERVER = 5
+    private val POS_APPS = 6
+    private val POS_ABOUT = 8 //7为空行
     private var needToAppListFragment = false
 
     private lateinit var mTabLayout: TabLayout
@@ -168,11 +161,7 @@ class MainActivity : BaseActivity<ActivityMainBinding?>(), DrawerAdapter.OnItemS
         mMenuTitles = ResUtils.getStringArray(this, R.array.menu_titles)
         mMenuIcons = ResUtils.getDrawableArray(this, R.array.menu_icons)
 
-        //仅当开启自动检查且有网络时自动检查更新/获取提示
-        if (SettingUtils.autoCheckUpdate && NetworkUtils.isHaveInternet()) {
-            showTips(this)
-            XUpdateInit.checkUpdate(this, false, SettingUtils.joinPreviewProgram)
-        }
+    }
     }
 
     //按返回键不退出回到桌面
@@ -207,11 +196,9 @@ class MainActivity : BaseActivity<ActivityMainBinding?>(), DrawerAdapter.OnItemS
                 createItemFor(POS_SENDER),
                 createItemFor(POS_SETTING),
                 SpaceItem(15),
-                createItemFor(POS_TASK),
                 createItemFor(POS_SERVER),
                 createItemFor(POS_APPS),
                 SpaceItem(15),
-                createItemFor(POS_HELP),
                 createItemFor(POS_ABOUT),
             )
         )
@@ -242,7 +229,6 @@ class MainActivity : BaseActivity<ActivityMainBinding?>(), DrawerAdapter.OnItemS
                 mSlidingRootNav.closeMenu()
             }
 
-            POS_TASK -> openNewPage(TasksFragment::class.java)
             POS_SERVER -> openNewPage(ServerFragment::class.java)
             POS_APPS -> {
                 //检查读取应用列表权限是否获取
@@ -274,7 +260,6 @@ class MainActivity : BaseActivity<ActivityMainBinding?>(), DrawerAdapter.OnItemS
                     })
             }
 
-            POS_HELP -> AgentWebActivity.goWeb(this, getString(R.string.url_help))
             POS_ABOUT -> openNewPage(AboutFragment::class.java)
         }
     }

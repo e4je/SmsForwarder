@@ -13,7 +13,7 @@ import cn.ppps.forwarder.utils.SettingUtils
 import cn.ppps.forwarder.utils.SettingUtils.Companion.enableSmsTemplate
 import cn.ppps.forwarder.utils.SettingUtils.Companion.extraDeviceMark
 import cn.ppps.forwarder.utils.SettingUtils.Companion.smsTemplate
-import cn.ppps.forwarder.utils.task.TaskUtils
+import cn.ppps.forwarder.utils.DeviceStateUtils
 import com.google.gson.Gson
 import com.xuexiang.xutil.net.NetworkUtils
 import com.xuexiang.xutil.resource.ResUtils.getString
@@ -104,17 +104,17 @@ data class MsgInfo(
                 getString(R.string.tag_call_type),
                 CALL_TYPE_MAP[callType.toString()] ?: getString(R.string.unknown_call), encoderName
             )
-            .replaceTag(getString(R.string.tag_ipv4), TaskUtils.ipv4, encoderName)
-            .replaceTag(getString(R.string.tag_ipv6), TaskUtils.ipv6, encoderName)
-            .replaceTag(getString(R.string.tag_ip_list), TaskUtils.ipList, encoderName)
-            .replaceTag(getString(R.string.tag_battery_pct), "%.0f%%".format(TaskUtils.batteryPct), encoderName)
-            .replaceTag(getString(R.string.tag_battery_status), BatteryUtils.getStatus(TaskUtils.batteryStatus), encoderName)
-            .replaceTag(getString(R.string.tag_battery_plugged), BatteryUtils.getPlugged(TaskUtils.batteryPlugged), encoderName)
-            .replaceTag(getString(R.string.tag_battery_info), TaskUtils.batteryInfo, encoderName)
+            .replaceTag(getString(R.string.tag_ipv4), localIpv4(), encoderName)
+            .replaceTag(getString(R.string.tag_ipv6), localIpv6(), encoderName)
+            .replaceTag(getString(R.string.tag_ip_list), cn.ppps.forwarder.utils.CommonUtils.getIPAddresses().joinToString("\n"), encoderName)
+            .replaceTag(getString(R.string.tag_battery_pct), "%.0f%%".format(DeviceStateUtils.batteryPct), encoderName)
+            .replaceTag(getString(R.string.tag_battery_status), BatteryUtils.getStatus(DeviceStateUtils.batteryStatus), encoderName)
+            .replaceTag(getString(R.string.tag_battery_plugged), BatteryUtils.getPlugged(DeviceStateUtils.batteryPlugged), encoderName)
+            .replaceTag(getString(R.string.tag_battery_info), DeviceStateUtils.batteryInfo, encoderName)
             .replaceTag(
                 getString(R.string.tag_battery_info_simple),
-                "%.0f%%".format(TaskUtils.batteryPct)
-                        + with(BatteryUtils.getPlugged(TaskUtils.batteryPlugged)) {
+                "%.0f%%".format(DeviceStateUtils.batteryPct)
+                        + with(BatteryUtils.getPlugged(DeviceStateUtils.batteryPlugged)) {
                     if (this == getString(R.string.battery_unknown)) "" else " - $this"
                 },
                 encoderName
@@ -133,6 +133,14 @@ data class MsgInfo(
             .regexReplace(regexReplace)
             .trim()
     }
+
+    //本地 IPv4（原公网 IP 标签由已删除的任务系统更新，改为本机地址）
+    private fun localIpv4(): String =
+        cn.ppps.forwarder.utils.CommonUtils.getIPAddresses().firstOrNull { it.contains('.') } ?: ""
+
+    private fun localIpv6(): String =
+        cn.ppps.forwarder.utils.CommonUtils.getIPAddresses()
+            .firstOrNull { it.contains(':') }?.substringBefore('%') ?: ""
 
     //正则替换内容
     private fun String.regexReplace(regexReplace: String): String {

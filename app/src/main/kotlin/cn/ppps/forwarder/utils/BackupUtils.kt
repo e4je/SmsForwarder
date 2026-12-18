@@ -10,7 +10,7 @@ import java.io.File
 /**
  * 本地导出/导入配置（恢复自旧版 CloneFragment 的离线模式）。
  * 备份文件：Downloads/SmsForwarder.json，JSON 格式与旧版一致，旧备份可直接导入。
- * 旧备份中的 frpc_list 已无对应功能，解析时自动忽略；单条数据异常时跳过该条，不中断整体导入。
+ * 旧备份中的 frpc_list/task_list 已无对应功能，解析时自动忽略；单条数据异常时跳过该条，不中断整体导入。
  */
 object BackupUtils {
 
@@ -43,7 +43,6 @@ object BackupUtils {
         cloneInfo.settings = SharedPreference.exportPreference()
         cloneInfo.senderList = Core.sender.getAllNonCache()
         cloneInfo.ruleList = Core.rule.getAllNonCache()
-        cloneInfo.taskList = Core.task.getAllNonCache()
         return cloneInfo
     }
 
@@ -86,15 +85,6 @@ object BackupUtils {
                 Core.rule.insert(rule)
             } catch (e: Exception) {
                 Log.e(TAG, "restore rule skipped: ${e.message}")
-            }
-        }
-        //Task配置（已删类型的旧任务条件/动作执行时自动跳过）
-        Core.task.deleteAll()
-        cloneInfo.taskList?.forEach { task ->
-            try {
-                Core.task.insert(task)
-            } catch (e: Exception) {
-                Log.e(TAG, "restore task skipped: ${e.message}")
             }
         }
         return true
