@@ -34,6 +34,7 @@ import cn.ppps.forwarder.adapter.spinner.AppListAdapterItem
 import cn.ppps.forwarder.adapter.spinner.AppListSpinnerAdapter
 import cn.ppps.forwarder.core.BaseFragment
 import cn.ppps.forwarder.databinding.FragmentSettingsBinding
+import cn.ppps.forwarder.entity.CloneInfo
 import cn.ppps.forwarder.entity.SimInfo
 import cn.ppps.forwarder.receiver.BootCompletedReceiver
 import cn.ppps.forwarder.service.BluetoothScanService
@@ -44,6 +45,7 @@ import cn.ppps.forwarder.utils.ACTION_START
 import cn.ppps.forwarder.utils.ACTION_STOP
 import cn.ppps.forwarder.utils.ACTION_UPDATE_NOTIFICATION
 import cn.ppps.forwarder.utils.AppUtils.getAppPackageName
+import cn.ppps.forwarder.utils.BackupUtils
 import cn.ppps.forwarder.utils.BluetoothUtils
 import cn.ppps.forwarder.utils.CommonUtils
 import cn.ppps.forwarder.utils.DataProvider
@@ -78,7 +80,12 @@ import com.xuexiang.xui.widget.picker.widget.builder.OptionsPickerBuilder
 import com.xuexiang.xui.widget.picker.widget.listener.OnOptionsSelectListener
 import com.xuexiang.xutil.XUtil
 import com.xuexiang.xutil.XUtil.getPackageManager
+import com.google.gson.Gson
+import com.google.gson.GsonBuilder
+import com.google.gson.JsonDeserializer
+import com.xuexiang.xutil.file.FileIOUtils
 import com.xuexiang.xutil.file.FileUtils
+import java.util.Date
 import java.util.Locale
 
 @Suppress("SpellCheckingInspection", "PrivatePropertyName")
@@ -210,6 +217,8 @@ class SettingsFragment : BaseFragment<FragmentSettingsBinding?>(), View.OnClickL
         binding!!.btnExtraSim1.setOnClickListener(this)
         binding!!.btnExtraSim2.setOnClickListener(this)
         binding!!.btnExportLog.setOnClickListener(this)
+        binding!!.btnExportConfig.setOnClickListener(this)
+        binding!!.btnImportConfig.setOnClickListener(this)
 
         //监听已安装App信息列表加载完成事件
         LiveEventBus.get(EVENT_LOAD_APP_LIST, String::class.java).observeStickyForever(appListObserver)
@@ -321,7 +330,91 @@ class SettingsFragment : BaseFragment<FragmentSettingsBinding?>(), View.OnClickL
                 return
             }
 
+            R.id.btn_export_config -> {
+                requestStoragePermission { exportConfig() }
+                return
+            }
+
+            R.id.btn_import_config -> {
+                requestStoragePermission { importConfig() }
+                return
+            }
+
             else -> {}
+        }
+    }
+
+    //申请储存权限后执行（与导出日志相同的权限流程）
+    private fun requestStoragePermission(action: () -> Unit) {
+        XXPermissions.with(this)
+            .permission(PermissionLists.getManageExternalStoragePermission())
+            .request(object : OnPermissionCallback {
+                override fun onResult(grantedList: MutableList<IPermission>, deniedList: MutableList<IPermission>) {
+                    if (deniedList.isNotEmpty()) {
+                        val doNotAskAgain = XXPermissions.isDoNotAskAgainPermissions(requireActivity(), deniedList)
+                        if (doNotAskAgain) {
+                            XToastUtils.error(R.string.toast_denied_never)
+                            XXPermissions.startPermissionActivity(requireContext(), deniedList)
+                        }
+                        XToastUtils.error(R.string.storage_permission_tips)
+                        return
+                    }
+                    action()
+                }
+            })
+    }
+
+    //导出配置到 下载目录/SmsForwarder.json（与旧版备份格式一致）
+    private fun exportConfig() {
+        try {
+            val file = BackupUtils.backupFile()
+            FileUtils.createFileByDeleteOldFile(file)
+            val jsonStr = Gson().toJson(BackupUtils.exportSettings())
+            if (FileIOUtils.writeFileFromString(file, jsonStr)) {
+                XToastUtils.success(getString(R.string.export_succeeded) + "\n" + file.path)
+            } else {
+                XToastUtils.error(R.string.export_failed)
+            }
+        } catch (e: Exception) {
+            XToastUtils.error(String.format(getString(R.string.export_failed_tips), e.message))
+        }
+    }
+
+    //从 下载目录/SmsForwarder.json 导入配置（兼容旧版备份，frpc 等已删数据自动跳过）
+    private fun importConfig() {
+        try {
+            val file = BackupUtils.backupFile()
+            if (!FileUtils.isFileExists(file)) {
+                XToastUtils.error(R.string.import_failed_file_not_exist)
+                return
+            }
+            val jsonStr = FileIOUtils.readFile2String(file)
+            if (TextUtils.isEmpty(jsonStr)) {
+                XToastUtils.error(R.string.import_failed)
+                return
+            }
+            //替换Date字段为当前时间
+            val builder = GsonBuilder()
+            builder.registerTypeAdapter(Date::class.java, JsonDeserializer<Any?> { _, _, _ -> Date() })
+            val cloneInfo = builder.create().fromJson(jsonStr, CloneInfo::class.java)
+            BackupUtils.compareVersion(cloneInfo)
+            if (BackupUtils.restoreSettings(cloneInfo)) {
+                MaterialDialog.Builder(requireContext())
+                    .title(R.string.backup_config)
+                    .content(R.string.import_succeeded)
+                    .cancelable(false)
+                    .positiveText(R.string.confirm)
+                    .onPositive { _: MaterialDialog?, _: DialogAction? ->
+                        val intent = Intent(App.context, MainActivity::class.java)
+                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                        startActivity(intent)
+                    }
+                    .show()
+            } else {
+                XToastUtils.error(R.string.import_failed)
+            }
+        } catch (e: Exception) {
+            XToastUtils.error(String.format(getString(R.string.import_failed_tips), e.message))
         }
     }
 

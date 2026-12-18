@@ -811,6 +811,10 @@
     <string name="matched_rule">Matched rule</string>
     <string name="copied_to_clipboard">Copied to clipboard:\n%s</string>
     <string name="search_keyword">Search Keyword: %s</string>
+    <string name="backup_config">Configuration Backup</string>
+    <string name="export_config">Export Config</string>
+    <string name="import_config">Import Config</string>
+    <string name="backup_config_tips">Backup file: Downloads/SmsForwarder.json, import overwrites current config</string>
     <string name="export_succeeded">Export configuration succeeded!</string>
     <string name="export_failed">Export failed, please check write permission!</string>
     <string name="export_failed_tips">Export failed: %s</string>

@@ -812,6 +812,10 @@
     <string name="matched_rule">匹配中規則</string>
     <string name="copied_to_clipboard">已複製到剪貼板:\n%s</string>
     <string name="search_keyword">搜索關鍵字: %s</string>
+    <string name="backup_config">配置備份</string>
+    <string name="export_config">導出配置</string>
+    <string name="import_config">導入配置</string>
+    <string name="backup_config_tips">備份文件：下載目錄/SmsForwarder.json，導入將覆蓋當前配置</string>
     <string name="export_succeeded">導出配置成功！</string>
     <string name="export_failed">導出失敗，請檢查寫入權限！</string>
     <string name="export_failed_tips">導出失敗: %s</string>
