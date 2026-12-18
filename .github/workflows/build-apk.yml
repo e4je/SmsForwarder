@@ -16,10 +16,23 @@ jobs:
           distribution: 'zulu'
           java-version: '11'
           java-package: jdk
-      - name: Build debug APK
+      - name: Decode signing keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          mkdir -p keystore
+          echo "$KEYSTORE_BASE64" | base64 -d > keystore/release.p12
+          cat > keystore/keystore.properties <<EOF
+          storeFile=../keystore/release.p12
+          storePassword=$KEYSTORE_PASSWORD
+          keyAlias=smsforwarder
+          keyPassword=$KEYSTORE_PASSWORD
+          EOF
+      - name: Build release APK
         run: |
           set +e
-          bash ./gradlew assembleDebug --stacktrace > build.log 2>&1
+          bash ./gradlew assembleRelease --stacktrace > build.log 2>&1
           code=$?
           tail -n 80 build.log
           if [ $code -ne 0 ]; then
@@ -30,5 +43,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: SmsForwarder-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          name: SmsForwarder-release-apk
+          path: app/build/outputs/apk/release/*.apk
